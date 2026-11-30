@@ -25,7 +25,7 @@ export default function TourPackages({
     {
       id: "lonavala-trip",
       title: "Lonavala Trip",
-      badge: "A Perfect Weekend Gateway!",
+      badge: "A Perfect Weekend Getaway!",
       description: "Escape the hustle and bustle of the city with our Lonavala Trip Package.",
       image: "https://res.cloudinary.com/o0mbamog/image/upload/v1792352375/citytourcabs/assets/tours/panvel_upscaled_image_2_HOyyQs2JHJ.webp",
       href: "/tours/lonavala-trip"

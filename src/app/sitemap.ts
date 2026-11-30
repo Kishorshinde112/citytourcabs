@@ -68,7 +68,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         overrideAccess: true,
       });
       for (const pageDoc of pagesBatch.docs) {
-        if (pageDoc.slug && pageDoc.slug !== 'home') {
+        if (pageDoc.slug && pageDoc.slug !== 'home' && !tourSlugs.has(pageDoc.slug)) {
           pageSlugs.add(pageDoc.slug);
           if (pageDoc.updatedAt) updatedAt.set(`page:${pageDoc.slug}`, pageDoc.updatedAt);
         }

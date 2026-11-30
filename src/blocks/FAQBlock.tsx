@@ -95,23 +95,28 @@ export default function FAQSection({
                   type="button"
                   onClick={() => setOpenId(isOpen ? null : faqId)}
                   aria-expanded={isOpen}
+                  aria-controls={`faq-answer-${faqId}`}
                   className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left sm:px-6 cursor-pointer"
                 >
-                  <span className="font-semibold text-gray-900">{faq.question}</span>
+                  <span id={`faq-question-${faqId}`} className="font-semibold text-gray-900">{faq.question}</span>
                   <ChevronDown
                     className={`h-5 w-5 shrink-0 text-[#0F6EB8] transition-transform ${isOpen ? 'rotate-180' : ''}`}
                     aria-hidden="true"
                   />
                 </button>
-                {isOpen && (
-                  <div className="px-5 pb-5 text-sm leading-relaxed text-gray-700 sm:px-6 [&_a]:text-[#0F6EB8] [&_a]:underline [&_li]:ml-4 [&_ol]:list-decimal [&_p]:mb-2 [&_ul]:list-disc">
-                    {faq.answerHtml ? (
-                      <div dangerouslySetInnerHTML={{ __html: faq.answerHtml }} />
-                    ) : (
-                      <p>{faq.answerText || extractLexicalText(faq.answer)}</p>
-                    )}
-                  </div>
-                )}
+                <div
+                  id={`faq-answer-${faqId}`}
+                  role="region"
+                  aria-labelledby={`faq-question-${faqId}`}
+                  hidden={!isOpen}
+                  className={`px-5 pb-5 text-sm leading-relaxed text-gray-700 sm:px-6 [&_a]:text-[#0F6EB8] [&_a]:underline [&_li]:ml-4 [&_ol]:list-decimal [&_p]:mb-2 [&_ul]:list-disc ${isOpen ? 'block' : 'hidden'}`}
+                >
+                  {faq.answerHtml ? (
+                    <div dangerouslySetInnerHTML={{ __html: faq.answerHtml }} />
+                  ) : (
+                    <p>{faq.answerText || extractLexicalText(faq.answer)}</p>
+                  )}
+                </div>
               </div>
             );
           })}

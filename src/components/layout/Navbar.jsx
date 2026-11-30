@@ -10,9 +10,9 @@ import { displayIndianPhone, telHref, whatsappNumber } from "@/lib/phone";
 const DEFAULT_NAV_LINKS = [
   { label: 'Home', url: '/' },
   { label: 'Tour Packages', url: '/tours' },
-  { label: 'Our Fleet', url: '/#fleet' },
-  { label: 'About Us', url: '/#about' },
-  { label: 'Contact', url: '/#booking-form' },
+  { label: 'Our Fleet', url: '/fleet' },
+  { label: 'About Us', url: '/about' },
+  { label: 'Contact', url: '/contact' },
 ];
 
 const isToursLink = (url) => {

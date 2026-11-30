@@ -106,6 +106,32 @@ export default async function ContactPage() {
         subtitle="Fill in your details and our team will get back to you with fixed tariff quotes and cab availability."
         initialDestinations={initialDestinations}
       />
+
+      {/* Office Location & Google Map */}
+      <section className="py-12 bg-white border-t border-gray-200">
+        <div className="container mx-auto max-w-6xl px-4">
+          <div className="mb-6 text-center sm:text-left">
+            <h2 className="text-2xl font-bold font-display text-gray-900">
+              Visit Our Office
+            </h2>
+            <p className="text-gray-600 mt-1 text-sm sm:text-base">
+              Office No 1102 P2, Kanjurmarg East, Mumbai, Maharashtra 400042
+            </p>
+          </div>
+          <div className="w-full h-80 sm:h-96 rounded-2xl overflow-hidden border border-gray-200 shadow-xs">
+            <iframe
+              title="City Tour Cabs Office Location"
+              src="https://maps.google.com/maps?q=19.1306,72.9324+(City+Tour+Cabs+Mumbai)&t=&z=15&ie=UTF8&iwloc=&output=embed"
+              width="100%"
+              height="100%"
+              style={{ border: 0 }}
+              allowFullScreen={false}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

@@ -14,7 +14,8 @@ const FALLBACK_GROUPS = [
       { label: 'Home', url: '/' },
       { label: 'About Us', url: '/about' },
       { label: 'Tour Packages', url: '/tours' },
-      { label: 'Contact Us', url: '/#contact' },
+      { label: 'Our Fleet', url: '/fleet' },
+      { label: 'Contact Us', url: '/contact' },
     ],
   },
 ];
