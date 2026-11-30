@@ -20,7 +20,8 @@ const TOUR_HIGHLIGHTS: HighlightSpot[] = [
   { name: 'Girgaon Chowpatty Viewing Deck', desc: 'Famous beach known for Mumbai street food and scenic sunset' },
   { name: 'Kamla Nehru Park', desc: "Lush park on Malabar Hill with the Old Woman's Shoe" },
   { name: 'Hanging Gardens', desc: 'Terraced gardens perched at the top of Malabar Hill' },
-  { name: 'Taraporewala Aquarium', desc: "India's oldest aquarium featuring marine life" },
+  { name: 'Malabar Hill Elevated Nature Trail', desc: '485m treetop wooden walkway behind Kamala Nehru Park with panoramic Marine Drive views' },
+  { name: 'Mumbai Coastal Road & Promenade', desc: 'Fast, scenic sea corridor connecting Marine Drive directly to Worli and Bandra-Worli Sea Link' },
   { name: 'Chhatrapati Shivaji Maharaj Museum', desc: 'Premier art and history museum in Mumbai' },
   { name: 'Flora Fountain', desc: 'Historic architectural landmark at Hutatma Chowk' },
   { name: 'Elephanta Caves', desc: 'Ancient rock-cut cave temples on Elephanta Island' },
@@ -30,7 +31,7 @@ const TOUR_HIGHLIGHTS: HighlightSpot[] = [
   { name: 'Chhatrapati Shivaji Maharaj Terminus', desc: 'UNESCO World Heritage railway terminus' },
   { name: 'Colaba Causeway', desc: 'Vibrant street shopping hub with cafes and boutiques' },
   { name: 'Worli Sea Face', desc: 'Picturesque coastal promenade with waves crashing on rocks' },
-  { name: 'Nehru Planetarium Science Centre', desc: 'Famous astronomical and interactive science museum' },
+  { name: 'Nehru Science Centre & Planetarium', desc: 'Interactive hands-on science galleries and iconic astronomical shows' },
   { name: 'Siddhivinayak Temple', desc: 'Renowned temple dedicated to Lord Shri Ganesha' },
   { name: 'Bandra-Worli Sea Link', desc: 'Modern 8-lane cable-stayed bridge spanning Mahim Bay' },
   { name: 'Bandra Bandstand', desc: 'Celebrity residences and scenic rocky shoreline walk' },
@@ -88,7 +89,7 @@ export default function MumbaiDarshanClient() {
             className="object-cover opacity-45"
             fill
             priority
-            sizes="100vw"
+            sizes="(max-width: 768px) 100vw, 1200px"
             src="https://res.cloudinary.com/o0mbamog/image/upload/f_auto,q_auto,w_1200/v1792352358/citytourcabs/assets/tours/mumbai-darshan.jpg"
           />
           <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">

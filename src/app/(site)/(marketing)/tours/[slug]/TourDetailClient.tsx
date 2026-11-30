@@ -37,7 +37,7 @@ export default function TourDetailClient({ slug, data }: { slug: string; data: a
             alt={data.title}
             fill
             priority
-            sizes="100vw"
+            sizes="(max-width: 768px) 100vw, 1200px"
             className="object-cover"
           />
           <div className="absolute inset-0 bg-black/60 flex items-center justify-center">

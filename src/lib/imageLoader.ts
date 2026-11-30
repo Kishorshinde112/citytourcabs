@@ -23,7 +23,8 @@ export default function imageLoader({ src, width, quality }: ImageLoaderParams):
 
   if (src.includes('res.cloudinary.com') && src.includes('/image/upload/')) {
     const q = quality ? String(quality) : 'auto';
-    const transform = `f_auto,q_${q},w_${width},c_limit`;
+    const targetWidth = Math.min(width, 1200);
+    const transform = `f_auto,q_${q},w_${targetWidth},c_limit`;
     const [prefix, rest] = src.split('/image/upload/');
 
     if (!rest) return src;

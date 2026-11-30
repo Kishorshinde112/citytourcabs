@@ -103,7 +103,7 @@ export default function Hero({
             fetchPriority="high"
             loading="eager"
             decoding="sync"
-            sizes="100vw"
+            sizes="(max-width: 768px) 100vw, 1200px"
             quality={65}
             className="w-full h-full object-cover"
           />

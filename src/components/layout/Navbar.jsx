@@ -93,13 +93,13 @@ export default function Navbar({ onOpenBookModal = () => {} }) {
                       onMouseEnter={() => setDropdownOpen(true)}
                       onMouseLeave={() => setDropdownOpen(false)}
                     >
-                      <button
-                        onClick={() => setDropdownOpen(!dropdownOpen)}
+                      <a
+                        href="/tours"
                         className="flex items-center text-gray-700 hover:text-[#1A96EB] transition-colors text-sm font-medium py-2 cursor-pointer"
                       >
                         <span>{link.label}</span>
                         <ChevronDown className="ml-1 h-4 w-4 text-gray-500" />
-                      </button>
+                      </a>
 
                       {dropdownOpen && (
                         <div className="absolute top-full left-0 w-64 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50 animate-fadeIn">

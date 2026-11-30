@@ -38,7 +38,7 @@ export default function AboutClient() {
               alt={aboutData.heroTitle}
               fill
               priority
-              sizes="100vw"
+              sizes="(max-width: 768px) 100vw, 1200px"
               className="object-cover"
             />
             <div className="absolute inset-0 bg-black/60" />
