@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import Image from 'next/image';
 import { useSiteSettings } from '@/store/settingsStore';
 import { telHref } from '@/lib/phone';
@@ -90,6 +91,8 @@ export default function Hero({
   }, [slides.length]);
 
   const slide = slides[currentSlide] || slides[0];
+  const ctaHref = slide.link || "#tours";
+  const ctaClassName = "inline-flex items-center justify-center text-base font-semibold h-12 rounded-md px-7 bg-[#0F6EB8] hover:bg-[#0B5591] text-white transition-colors w-full sm:w-auto cursor-pointer shadow-sm";
 
   return (
     <section id="home" className="relative h-[600px] md:h-[700px] flex items-center overflow-hidden bg-gray-900">
@@ -124,12 +127,22 @@ export default function Hero({
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4">
-            <a
-              href={slide.link || "#tours"}
-              className="inline-flex items-center justify-center text-base font-semibold h-12 rounded-md px-7 bg-[#0F6EB8] hover:bg-[#0B5591] text-white transition-colors w-full sm:w-auto cursor-pointer shadow-sm"
-            >
-              {slide.buttonText || "Explore Tours"}
-            </a>
+            {ctaHref.startsWith('/') ? (
+              <Link
+                href={ctaHref}
+                prefetch={ctaHref === '/tours/mumbai-darshan' ? true : undefined}
+                className={ctaClassName}
+              >
+                {slide.buttonText || "Explore Tours"}
+              </Link>
+            ) : (
+              <a
+                href={ctaHref}
+                className={ctaClassName}
+              >
+                {slide.buttonText || "Explore Tours"}
+              </a>
+            )}
             <a
               href={telHref(phone)}
               className="inline-flex items-center justify-center text-base font-semibold h-12 rounded-md px-7 bg-white/15 border border-white text-white hover:bg-orange-700 hover:text-white hover:border-orange-700 transition-colors w-full sm:w-auto cursor-pointer"

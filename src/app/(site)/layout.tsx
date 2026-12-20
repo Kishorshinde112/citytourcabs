@@ -58,17 +58,6 @@ export const metadata: Metadata = {
   },
   description:
     'Book affordable, sanitized cabs with friendly driver-guides across Mumbai Darshan, Lonavala, Alibaug, Shirdi, Mahabaleshwar, Ashtavinayak and outstation routes.',
-  keywords: [
-    'mumbai darshan cab',
-    'cab booking mumbai',
-    'lonavala cab from mumbai',
-    'shirdi cab booking',
-    'mahabaleshwar sightseeing cab',
-    'ashtavinayak tour by cab',
-    'mumbai tour guide driver',
-    'car rental mumbai',
-    'outstation cabs mumbai',
-  ],
   openGraph: {
     type: 'website',
     url: 'https://citytourcabs.in',
@@ -106,6 +95,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+        <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
         {/* Synchronous dataLayer / gtag stub so early events queue before afterInteractive scripts load */}
         <script dangerouslySetInnerHTML={{ __html: DATALAYER_STUB }} />
         {/* LocalBusiness JSON-LD Schema */}

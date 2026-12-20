@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from "react";
+import Link from "next/link";
 import Image from "next/image";
 import { Phone, Mail, MessageCircle, Menu, X, ChevronDown } from "lucide-react";
 import { useSiteSettings } from "@/store/settingsStore";
@@ -20,6 +21,8 @@ const isToursLink = (url) => {
   const clean = String(url || '').replace(/\/+$/, '');
   return clean === '/tours' || clean === '/tour-packages';
 };
+
+const isInternalHref = (url) => typeof url === 'string' && url.startsWith('/') && !url.startsWith('//');
 
 export default function Navbar({
   onOpenBookModal = () => {},
@@ -73,7 +76,7 @@ export default function Navbar({
           <div className="flex items-center justify-between h-20">
 
             {/* Brand Logo */}
-            <a href="/" className="shrink-0 flex items-center gap-3">
+            <Link href="/" className="shrink-0 flex items-center gap-3">
               <Image
                 src={logoUrl || "https://res.cloudinary.com/o0mbamog/image/upload/v1792351891/citytourcabs/assets/citytourcabs-logo.png"}
                 alt=""
@@ -85,7 +88,7 @@ export default function Navbar({
               <span className="text-[#0F6EB8] font-display font-bold text-[24px]">
                 {siteName || "City Tour Cabs"}
               </span>
-            </a>
+            </Link>
 
             {/* Desktop Navigation Links */}
             <nav aria-label="Main navigation" className="hidden md:flex items-center space-x-8">
@@ -98,43 +101,72 @@ export default function Navbar({
                       onMouseEnter={() => setDropdownOpen(true)}
                       onMouseLeave={() => setDropdownOpen(false)}
                     >
-                      <button
-                        type="button"
-                        aria-expanded={dropdownOpen}
-                        aria-haspopup="menu"
-                        onClick={() => setDropdownOpen(!dropdownOpen)}
-                        className="flex items-center text-gray-800 hover:text-[#0F6EB8] transition-colors text-sm font-medium py-2 cursor-pointer"
-                      >
-                        <span>{link.label}</span>
-                        <ChevronDown className="ml-1 h-4 w-4 text-gray-600" aria-hidden="true" />
-                      </button>
+                      <div className="flex items-center">
+                        <Link
+                          href="/tours"
+                          onClick={handleTourClick}
+                          className="text-gray-800 hover:text-[#0F6EB8] transition-colors text-sm font-medium py-2 cursor-pointer"
+                        >
+                          {link.label}
+                        </Link>
+                        <button
+                          type="button"
+                          aria-label="Toggle tour packages menu"
+                          aria-expanded={dropdownOpen}
+                          aria-haspopup="menu"
+                          onClick={() => setDropdownOpen(!dropdownOpen)}
+                          className="p-1 text-gray-600 hover:text-[#0F6EB8] cursor-pointer"
+                        >
+                          <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </div>
 
                       {dropdownOpen && (
                         <div className="absolute top-full left-0 w-64 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50 animate-fadeIn">
-                          <a
+                          <Link
                             href="/tours"
                             onClick={handleTourClick}
                             className="block px-4 py-2 text-xs font-semibold text-[#0F6EB8] hover:bg-blue-50 transition cursor-pointer"
                           >
                             All Tour Packages
-                          </a>
-                          {tourOptions.map((item, itemIdx) => (
-                            <a
-                              key={itemIdx}
-                              href={item.href}
-                              onClick={handleTourClick}
-                              className="block px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-blue-50 hover:text-[#0F6EB8] transition cursor-pointer"
-                            >
-                              {item.name}
-                            </a>
-                          ))}
+                          </Link>
+                          {tourOptions.map((item, itemIdx) =>
+                            isInternalHref(item.href) ? (
+                              <Link
+                                key={itemIdx}
+                                href={item.href}
+                                prefetch={item.href === '/tours/mumbai-darshan' ? true : undefined}
+                                onClick={handleTourClick}
+                                className="block px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-blue-50 hover:text-[#0F6EB8] transition cursor-pointer"
+                              >
+                                {item.name}
+                              </Link>
+                            ) : (
+                              <a
+                                key={itemIdx}
+                                href={item.href}
+                                onClick={handleTourClick}
+                                className="block px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-blue-50 hover:text-[#0F6EB8] transition cursor-pointer"
+                              >
+                                {item.name}
+                              </a>
+                            )
+                          )}
                         </div>
                       )}
                     </div>
                   );
                 }
 
-                return (
+                return isInternalHref(link.url) ? (
+                  <Link
+                    key={`${link.url}-${idx}`}
+                    href={link.url}
+                    className="text-gray-800 hover:text-[#0F6EB8] transition-colors text-sm font-medium"
+                  >
+                    {link.label}
+                  </Link>
+                ) : (
                   <a
                     key={`${link.url}-${idx}`}
                     href={link.url}
@@ -206,30 +238,51 @@ export default function Navbar({
               if (isToursLink(link.url)) {
                 return (
                   <div key={`${link.url}-${idx}`} className="px-3 py-2">
-                    <a
+                    <Link
                       href="/tours"
                       onClick={() => setMobileMenuOpen(false)}
                       className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1 hover:text-[#0F6EB8]"
                     >
                       {link.label}
-                    </a>
+                    </Link>
                     <div className="pl-2 space-y-1 border-l-2 border-blue-100 ml-1">
-                      {tourOptions.map((item, itemIdx) => (
-                        <a
-                          key={itemIdx}
-                          href={item.href}
-                          onClick={handleTourClick}
-                          className="block py-1 pl-2 text-xs font-semibold text-gray-700 hover:text-[#0F6EB8] cursor-pointer"
-                        >
-                          {item.name}
-                        </a>
-                      ))}
+                      {tourOptions.map((item, itemIdx) =>
+                        isInternalHref(item.href) ? (
+                          <Link
+                            key={itemIdx}
+                            href={item.href}
+                            prefetch={item.href === '/tours/mumbai-darshan' ? true : undefined}
+                            onClick={handleTourClick}
+                            className="block py-1 pl-2 text-xs font-semibold text-gray-700 hover:text-[#0F6EB8] cursor-pointer"
+                          >
+                            {item.name}
+                          </Link>
+                        ) : (
+                          <a
+                            key={itemIdx}
+                            href={item.href}
+                            onClick={handleTourClick}
+                            className="block py-1 pl-2 text-xs font-semibold text-gray-700 hover:text-[#0F6EB8] cursor-pointer"
+                          >
+                            {item.name}
+                          </a>
+                        )
+                      )}
                     </div>
                   </div>
                 );
               }
 
-              return (
+              return isInternalHref(link.url) ? (
+                <Link
+                  key={`${link.url}-${idx}`}
+                  href={link.url}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-2 rounded-lg text-sm font-medium text-gray-800 hover:bg-blue-50 hover:text-[#0F6EB8]"
+                >
+                  {link.label}
+                </Link>
+              ) : (
                 <a
                   key={`${link.url}-${idx}`}
                   href={link.url}

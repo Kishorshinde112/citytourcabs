@@ -31,6 +31,8 @@ export interface TourPackage {
   rates?: RateTableRow[];
   attractions?: AttractionSpot[];
   rules?: string[];
+  coverageDetails?: string;
+  attractionTitle?: string;
   inclusions?: string[];
   exclusions?: string[];
   leftHtml?: string;

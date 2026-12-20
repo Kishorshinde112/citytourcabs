@@ -24,9 +24,9 @@ export default async function ContactPage() {
     getSiteSettings(),
   ]);
   const initialDestinations = tourLinks.map((t) => t.name).filter(Boolean);
-  const phone = settings.phone || SITE_CONFIG.defaultPhone;
-  const email = settings.email || SITE_CONFIG.defaultEmail;
-  const workingHours = settings.workingHours || SITE_CONFIG.workingHours;
+  const phone = settings?.phone || SITE_CONFIG.defaultPhone;
+  const email = settings?.email || SITE_CONFIG.defaultEmail;
+  const workingHours = settings?.workingHours || SITE_CONFIG.workingHours;
 
   return (
     <div className="bg-white text-gray-900">

@@ -14,6 +14,12 @@ export default function imageLoader({ src, width, quality }: ImageLoaderParams):
     return width <= 750 ? '/optimized/hero-640.webp' : '/optimized/hero-1024.webp';
   }
 
+  if (src.includes('assets/tours/mumbai-darshan')) {
+    return width <= 750
+      ? '/optimized/mumbai-darshan-640.webp'
+      : '/optimized/mumbai-darshan-1024.webp';
+  }
+
   if (
     src.includes('2fb8d36e68b18567546da82e33c3bec544da2220-BkfUJrnl') ||
     src.includes('citytourcabs-logo')

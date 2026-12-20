@@ -54,6 +54,20 @@ const TOUR_PACKAGES_MAP: Record<string, string[]> = {
 
 const DEFAULT_DESTINATIONS = Object.keys(TOUR_PACKAGES_MAP);
 
+function getPackagesForDestination(dest: string): string[] {
+  const trimmed = (dest || '').trim();
+  if (!trimmed) return [];
+  if (TOUR_PACKAGES_MAP[trimmed]) return TOUR_PACKAGES_MAP[trimmed];
+  const lower = trimmed.toLowerCase();
+  for (const [key, pkgs] of Object.entries(TOUR_PACKAGES_MAP)) {
+    const firstWord = key.toLowerCase().split(' ')[0];
+    if (lower.includes(key.toLowerCase()) || (firstWord.length >= 4 && lower.includes(firstWord))) {
+      return pkgs;
+    }
+  }
+  return ['Same-Day Return', '2D/1N Outstation', '3D/2N Outstation', 'Custom Itinerary'];
+}
+
 export default function BookingContactForm({
   title = 'Get In Touch',
   subtitle = 'Ready to book your tour? Fill out the form and our team will get back to you shortly to confirm your booking',
@@ -113,7 +127,7 @@ export default function BookingContactForm({
 
   const handleDestinationChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const dest = e.target.value;
-    const pkgs = dest ? (TOUR_PACKAGES_MAP[dest] || ['Standard Package']) : [];
+    const pkgs = getPackagesForDestination(dest);
     setFormData((prev) => ({
       ...prev,
       destination: dest,
@@ -198,9 +212,7 @@ export default function BookingContactForm({
     router.push('/enquiry-confirmed');
   };
 
-  const currentPackages = formData.destination
-    ? TOUR_PACKAGES_MAP[formData.destination] || ['8hrs 80 kms', '10hrs 100 kms', '12hrs 120 kms']
-    : ['8hrs 80 kms', '10hrs 100 kms', '12hrs 120 kms'];
+  const currentPackages = getPackagesForDestination(formData.destination);
 
   return (
     <section id="contact" className="py-16 md:py-24 bg-gray-50 text-gray-900">
@@ -333,7 +345,7 @@ export default function BookingContactForm({
                       onChange={(e) => setFormData({ ...formData, packageName: e.target.value })}
                       className="w-full bg-white border border-gray-400 focus:border-[#0F6EB8] rounded-md px-3 h-12 text-sm text-gray-900 outline-none transition-colors"
                     >
-                      <option value="">Select Package</option>
+                      <option value="">{formData.destination ? 'Select Package' : 'Select Destination First'}</option>
                       {currentPackages.map((pkg, idx) => (
                         <option key={idx} value={pkg}>
                           {pkg}

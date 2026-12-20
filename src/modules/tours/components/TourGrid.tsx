@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import Image from 'next/image';
 import { MapPin, ArrowRight } from 'lucide-react';
 import ScrollReveal from '@/shared/ui/ScrollReveal';
@@ -140,13 +141,24 @@ export default function TourPackages({
 
                 {/* Single Descriptive Link per Card */}
                 <div className="px-6 pb-6 pt-0">
-                  <a
-                    href={tour.href}
-                    className="inline-flex items-center text-[#0F6EB8] hover:text-[#0B5591] font-semibold text-sm transition-colors after:absolute after:inset-0"
-                  >
-                    <span>Explore {tour.title}</span>
-                    <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-                  </a>
+                  {typeof tour.href === 'string' && tour.href.startsWith('/') ? (
+                    <Link
+                      href={tour.href}
+                      prefetch={tour.href === '/tours/mumbai-darshan' ? true : undefined}
+                      className="inline-flex items-center text-[#0F6EB8] hover:text-[#0B5591] font-semibold text-sm transition-colors after:absolute after:inset-0"
+                    >
+                      <span>Explore {tour.title}</span>
+                      <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  ) : (
+                    <a
+                      href={tour.href}
+                      className="inline-flex items-center text-[#0F6EB8] hover:text-[#0B5591] font-semibold text-sm transition-colors after:absolute after:inset-0"
+                    >
+                      <span>Explore {tour.title}</span>
+                      <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
 
               </div>

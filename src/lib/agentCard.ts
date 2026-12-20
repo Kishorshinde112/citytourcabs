@@ -71,10 +71,10 @@ export async function buildLlmsTxt(): Promise<string> {
     getActiveFleet(),
   ]);
 
-  const phone = settings.phone || SITE_CONFIG.defaultPhone;
-  const email = settings.email || SITE_CONFIG.defaultEmail;
-  const address = settings.officeAddress || `${SITE_CONFIG.address.street}, ${SITE_CONFIG.address.city} ${SITE_CONFIG.address.postalCode}`;
-  const hours = settings.workingHours || SITE_CONFIG.workingHours;
+  const phone = settings?.phone || SITE_CONFIG.defaultPhone;
+  const email = settings?.email || SITE_CONFIG.defaultEmail;
+  const address = settings?.officeAddress || `${SITE_CONFIG.address.street}, ${SITE_CONFIG.address.city} ${SITE_CONFIG.address.postalCode}`;
+  const hours = settings?.workingHours || SITE_CONFIG.workingHours;
 
   const tours = cmsTours.length > 0
     ? cmsTours
@@ -96,7 +96,7 @@ export async function buildLlmsTxt(): Promise<string> {
       }));
 
   const lines: string[] = [
-    `# ${settings.siteName || SITE_CONFIG.name}`,
+    `# ${settings?.siteName || SITE_CONFIG.name}`,
     '',
     `> ${SITE_CONFIG.tagline}. ${SITE_CONFIG.description}`,
     '',

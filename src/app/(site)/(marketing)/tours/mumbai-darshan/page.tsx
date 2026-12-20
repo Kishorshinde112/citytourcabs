@@ -1,52 +1,66 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import { getTourBySlug } from '@/modules/tours/queries';
 import MumbaiDarshanClient from './MumbaiDarshanClient';
 
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Mumbai Darshan Tour Packages',
-  description:
-    'Book private Mumbai Darshan cab tour with City Tour Cabs. Visit Gateway of India, Marine Drive, Siddhivinayak, Bandra-Worli Sea Link & 20+ iconic spots with expert driver-cum-guides. Fixed tariffs from ₹2,300/-.',
-  keywords: [
-    'mumbai darshan cab service',
-    'mumbai darshan tour packages',
-    'mumbai sightseeing taxi fare',
-    'full day mumbai sightseeing cab',
-    'mumbai private cab tour',
-    'mumbai darshan car rental',
-    'city tour cabs mumbai'
-  ],
-  alternates: {
-    canonical: 'https://citytourcabs.in/tours/mumbai-darshan',
-  },
-  openGraph: {
-    title: 'Mumbai Darshan Tour Packages | Full Day Sightseeing Cab - City Tour Cabs',
-    description:
-      'Explore Mumbai’s 23 iconic landmarks in a sanitized private AC cab. Fixed rates, doorstep pickup & drop, and local driver-cum-guides.',
-    url: 'https://citytourcabs.in/tours/mumbai-darshan',
-    siteName: 'City Tour Cabs',
-    images: [
-      {
-        url: 'https://res.cloudinary.com/o0mbamog/image/upload/v1792352358/citytourcabs/assets/tours/mumbai-darshan.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Mumbai Darshan Sightseeing Cab Tour',
-      },
-    ],
-    locale: 'en_IN',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Mumbai Darshan Tour Packages | City Tour Cabs',
-    description:
-      'Book private Mumbai Darshan cab tour. Fixed tariffs from ₹2,300/- with expert local guide drivers.',
-    images: ['https://res.cloudinary.com/o0mbamog/image/upload/v1792352358/citytourcabs/assets/tours/mumbai-darshan.jpg'],
-  },
-};
+const DEFAULT_TITLE = 'Mumbai Darshan Tour Packages';
+const DEFAULT_DESCRIPTION =
+  'Book private Mumbai Darshan cab tour with City Tour Cabs. Visit Gateway of India, Marine Drive, Siddhivinayak, Bandra-Worli Sea Link & 20+ iconic spots with expert driver-cum-guides. Fixed tariffs from ₹2,300/-.';
+const DEFAULT_CANONICAL = 'https://citytourcabs.in/tours/mumbai-darshan';
+const DEFAULT_OG_IMAGE =
+  'https://res.cloudinary.com/o0mbamog/image/upload/v1792352358/citytourcabs/assets/tours/mumbai-darshan.jpg';
 
-export default function MumbaiDarshanDedicatedPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const tour = await getTourBySlug('mumbai-darshan');
+  const rawTitle = tour?.seo?.title?.trim() || DEFAULT_TITLE;
+  // Strip trailing branding so layout.tsx's template '%s | City Tour Cabs Mumbai' applies cleanly once.
+  const title =
+    rawTitle.replace(/\s*\|\s*City Tour Cabs(\s+Mumbai)?\s*$/i, '').trim() || DEFAULT_TITLE;
+  const description = tour?.seo?.description?.trim() || DEFAULT_DESCRIPTION;
+
+  const rawCanonical = tour?.seo?.canonical?.trim().replace(/\/+$/, '');
+  const canonical =
+    rawCanonical && rawCanonical.startsWith('https://citytourcabs.in/tours/')
+      ? rawCanonical
+      : DEFAULT_CANONICAL;
+
+  const image = tour?.heroImage || DEFAULT_OG_IMAGE;
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical,
+    },
+    openGraph: {
+      title: `${title} | City Tour Cabs`,
+      description,
+      url: canonical,
+      siteName: 'City Tour Cabs',
+      images: [
+        {
+          url: image,
+          width: 1200,
+          height: 630,
+          alt: 'Mumbai Darshan Sightseeing Cab Tour',
+        },
+      ],
+      locale: 'en_IN',
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${title} | City Tour Cabs`,
+      description,
+      images: [image],
+    },
+  };
+}
+
+export default async function MumbaiDarshanDedicatedPage() {
+  const tour = await getTourBySlug('mumbai-darshan');
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'TouristTrip',
@@ -175,7 +189,20 @@ export default function MumbaiDarshanDedicatedPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
-      <MumbaiDarshanClient />
+      <MumbaiDarshanClient
+        cmsContent={
+          tour
+            ? {
+                title: tour.title,
+                subtitle: tour.tagline,
+                description: tour.shortDescription,
+                rules: tour.rules,
+                coverageDetails: tour.coverageDetails,
+                attractionTitle: tour.attractionTitle,
+              }
+            : undefined
+        }
+      />
     </>
   );
 }

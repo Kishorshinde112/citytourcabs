@@ -26,10 +26,16 @@ const fetchCachedTourBySlug = unstable_cache(
             ? doc.layout.find((b: any) => b.blockType === 'tourDetails')
             : doc.layout?.[0];
 
+        const cmsRules = Array.isArray(detailsBlock?.rules)
+          ? detailsBlock.rules
+              .map((r: any) => (typeof r === 'string' ? r : r?.text))
+              .filter((r: any): r is string => Boolean(r && String(r).trim()))
+          : undefined;
+
         return {
           id: doc.id || slug,
           slug: doc.slug || slug,
-          title: doc.title || detailsBlock?.tourName || fallback?.title || slug,
+          title: detailsBlock?.tourName || doc.title || fallback?.title || slug,
           tagline: detailsBlock?.subtitle || doc.tagline || doc.description || fallback?.tagline || '',
           shortDescription: detailsBlock?.description || doc.description || fallback?.shortDescription || '',
           heroImage:
@@ -37,6 +43,9 @@ const fetchCachedTourBySlug = unstable_cache(
             (typeof doc.heroImageMedia === 'object' && doc.heroImageMedia?.filename
               ? `/media/${doc.heroImageMedia.filename}`
               : detailsBlock?.heroImage || doc.heroImage || fallback?.heroImage),
+          rules: cmsRules && cmsRules.length > 0 ? cmsRules : fallback?.rules,
+          coverageDetails: detailsBlock?.coverageDetails || undefined,
+          attractionTitle: detailsBlock?.attractionTitle || undefined,
           leftHtml: doc.itineraryHtml || fallback?.leftHtml || '',
           rightHtml: doc.rateTableHtml || fallback?.rightHtml || '',
           startingPrice: doc.starting_price || doc.startingPrice || fallback?.startingPrice || '₹2,300',

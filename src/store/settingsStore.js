@@ -18,11 +18,11 @@ export const DEFAULT_SETTINGS = {
   },
   promoPopup: {
     enabled: true,
-    delaySeconds: 7,
-    headline: 'Special Tour Offer!',
-    subtext: 'Get Flat 15% OFF on advance bookings for Mumbai Sightseeing and Outstation Tours.',
-    discountBadge: 'FLAT 15% OFF',
-    couponCode: 'CITY15',
+    delaySeconds: 5,
+    headline: 'Get a 5% to 10% discount and a free tour itinerary on your first ride!',
+    subtext: '',
+    discountBadge: '',
+    couponCode: '',
   },
   footer: {
     bio: "City Tour Cabs is Mumbai's trusted cab service. Clean sanitized cabs, experienced polite chauffeurs, and transparent flat pricing for Mumbai Darshan and outstation trips.",
@@ -49,8 +49,12 @@ export function normalizeSiteSettings(data) {
     workingHours: data.workingHours || DEFAULT_SETTINGS.workingHours,
     announcement: data.announcement || DEFAULT_SETTINGS.announcement,
     promoPopup: {
-      ...DEFAULT_SETTINGS.promoPopup,
-      ...(data.promoPopup || {}),
+      enabled: data.promoPopup?.enabled ?? DEFAULT_SETTINGS.promoPopup.enabled,
+      delaySeconds: data.promoPopup?.delaySeconds ?? DEFAULT_SETTINGS.promoPopup.delaySeconds,
+      headline: data.promoPopup?.headline || DEFAULT_SETTINGS.promoPopup.headline,
+      subtext: data.promoPopup?.subtext ?? DEFAULT_SETTINGS.promoPopup.subtext,
+      discountBadge: data.promoPopup?.discountBadge ?? '',
+      couponCode: data.promoPopup?.couponCode ?? '',
     },
     footer: {
       ...DEFAULT_SETTINGS.footer,

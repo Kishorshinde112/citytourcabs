@@ -273,8 +273,10 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
     }
   }
 
+  const metaTitle: Metadata['title'] = title.length > 42 ? { absolute: title } : title;
+
   return {
-    title,
+    title: metaTitle,
     description,
     alternates: { canonical },
     openGraph: {

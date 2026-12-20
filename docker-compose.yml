@@ -48,6 +48,9 @@ services:
       - "traefik.http.routers.citytourcabs-https.service=citytourcabs-svc"
       - "traefik.http.routers.citytourcabs-https.tls=true"
       - "traefik.http.routers.citytourcabs-https.tls.certresolver=letsencrypt"
+      - "traefik.http.middlewares.citytourcabs-compress.compress=true"
+      - "traefik.http.middlewares.citytourcabs-compress.compress.minResponseBodyBytes=1024"
+      - "traefik.http.routers.citytourcabs-https.middlewares=citytourcabs-compress"
       - "traefik.http.services.citytourcabs-svc.loadbalancer.server.port=3000"
 
 volumes:

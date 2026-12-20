@@ -1,11 +1,14 @@
 'use client';
 
 import React from "react";
+import Link from "next/link";
 import { Clock, Facebook, Instagram, Mail, MapPin, Phone } from "lucide-react";
 import { useSiteSettings } from "@/store/settingsStore";
 import useTourLinks from "@/shared/hooks/useTourLinks";
 import useCmsGlobal from "@/shared/hooks/useCmsGlobal";
 import { displayIndianPhone, telHref } from "@/shared/lib/phone";
+
+const isInternalHref = (url) => typeof url === 'string' && url.startsWith('/') && !url.startsWith('//');
 
 const FALLBACK_GROUPS = [
   {
@@ -99,9 +102,15 @@ export default function Footer({
               <ul className="space-y-2">
                 {(group.links || []).map((link, linkIdx) => (
                   <li key={link.id || `${link.url}-${linkIdx}`}>
-                    <a className="text-sm text-gray-300 hover:text-orange-300 transition-colors" href={link.url}>
-                      {link.label}
-                    </a>
+                    {isInternalHref(link.url) ? (
+                      <Link className="text-sm text-gray-300 hover:text-orange-300 transition-colors" href={link.url}>
+                        {link.label}
+                      </Link>
+                    ) : (
+                      <a className="text-sm text-gray-300 hover:text-orange-300 transition-colors" href={link.url}>
+                        {link.label}
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -155,19 +164,19 @@ export default function Footer({
           <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
             <p className="text-sm text-gray-300">{copyright || "© 2026 CityTourCabs. All rights reserved."}</p>
             <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-gray-300">
-              <a
+              <Link
                 href="/privacy-policy"
                 className="hover:text-orange-300 transition-colors"
               >
                 Privacy Policy
-              </a>
+              </Link>
               <span aria-hidden="true">•</span>
-              <a
+              <Link
                 href="/terms"
                 className="hover:text-orange-300 transition-colors"
               >
                 Terms & Cancellation
-              </a>
+              </Link>
             </div>
           </div>
         </div>

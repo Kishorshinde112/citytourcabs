@@ -76,6 +76,19 @@ export default function SiteShell({
 
   const openPrivacy = useCallback(() => setPrivacyModalOpen(true), []);
 
+  // Preload modal chunk during browser idle so the first CTA tap opens immediately.
+  useEffect(() => {
+    const preload = () => {
+      import('@/modules/bookings/components/QuickBookModal').catch(() => {});
+    };
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(preload, { timeout: 2500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = setTimeout(preload, 1500);
+    return () => clearTimeout(timer);
+  }, []);
+
   // Timed discount enquiry modal. Legal pages should never interrupt the reader.
   const autoPopupEnabled = pathname !== '/privacy-policy' && promoPopup?.enabled !== false;
   const autoPopupDelay = Math.max(1, Number(promoPopup?.delaySeconds) || 7) * 1000;

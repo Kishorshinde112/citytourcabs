@@ -114,11 +114,11 @@ const DEFAULT_PUBLIC_SITE_SETTINGS: PublicSiteSettings = {
   },
   promoPopup: {
     enabled: true,
-    delaySeconds: 7,
-    headline: 'Special Tour Offer!',
-    subtext: 'Get Flat 15% OFF on advance bookings for Mumbai Sightseeing and Outstation Tours.',
-    discountBadge: 'FLAT 15% OFF',
-    couponCode: 'CITY15',
+    delaySeconds: 5,
+    headline: 'Get a 5% to 10% discount and a free tour itinerary on your first ride!',
+    subtext: '',
+    discountBadge: '',
+    couponCode: '',
   },
   footer: {
     bio: "City Tour Cabs is Mumbai's trusted cab service. Clean sanitized cabs, experienced polite chauffeurs, and transparent flat pricing for Mumbai Darshan and outstation trips.",
@@ -256,6 +256,22 @@ const fetchCachedTestimonials = unstable_cache(
 
 export const getTestimonials = cache(async () => fetchCachedTestimonials());
 
+function dedupeFaqs(items: CmsFaqItem[]): CmsFaqItem[] {
+  const seen = new Set<string>();
+  const result: CmsFaqItem[] = [];
+  for (const item of items) {
+    const q = item.question.trim();
+    let key = q.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    if (/\btolls?\b.*\bparking\b/i.test(q)) key = 'topic:tolls-parking';
+    else if (/^how do i book\b/i.test(q)) key = 'topic:how-to-book';
+    else if (/\bdoorstep pickup\b.*\bmumbai\b/i.test(q)) key = 'topic:doorstep-pickup-mumbai';
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    result.push(item);
+  }
+  return result;
+}
+
 const fetchCachedFaqs = unstable_cache(
   async (): Promise<CmsFaqItem[]> => {
     try {
@@ -264,17 +280,20 @@ const fetchCachedFaqs = unstable_cache(
         collection: 'faqs',
         limit: 100,
         depth: 0,
+        sort: 'id',
         overrideAccess: true,
       });
       if (Array.isArray(res.docs) && res.docs.length > 0) {
-        return res.docs
-          .filter((faq: any) => faq?.question && faq?.answer)
-          .map((faq: any, index: number) => ({
-            id: String(faq.id || index),
-            question: String(faq.question),
-            answerHtml: lexicalToHtml(faq.answer),
-          }))
-          .filter((faq) => faq.answerHtml.length > 0);
+        return dedupeFaqs(
+          res.docs
+            .filter((faq: any) => faq?.question && faq?.answer)
+            .map((faq: any, index: number) => ({
+              id: String(faq.id || index),
+              question: String(faq.question),
+              answerHtml: lexicalToHtml(faq.answer),
+            }))
+            .filter((faq) => faq.answerHtml.length > 0)
+        );
       }
     } catch (error) {
       console.warn('[CMS] Unable to load FAQs:', error instanceof Error ? error.message : error);

@@ -47,7 +47,7 @@ export default function WhyChooseUs({ block = null }) {
       icon: MapPin,
       title: "Local Knowledge",
       desc: "Drivers who know every corner and hidden gem",
-      stat: "500+",
+      stat: "25+",
       statLabel: "Destinations"
     },
     {

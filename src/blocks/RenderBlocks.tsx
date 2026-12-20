@@ -15,6 +15,20 @@ import { getInitialTourCards } from '@/modules/tours/queries';
 import { getActiveFleet } from '@/modules/fleet/queries';
 import { getFaqs, getTestimonials } from '@/lib/cmsGlobals';
 import { lexicalToHtml } from '@/lib/lexical';
+import { FAQPageSchema } from '@/modules/seo/jsonld';
+
+function stripHtmlToText(html: string): string {
+  return String(html || '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 /**
  * RenderBlocks: Server Component that maps Payload CMS block arrays to React UI components
@@ -44,9 +58,19 @@ export default async function RenderBlocks({
   ]);
 
   const initialDestinations = resolvedTours?.map((t: any) => t.title).filter(Boolean) || null;
+  const faqSchemaItems =
+    blockTypes.has('faq') && Array.isArray(resolvedFaqs)
+      ? resolvedFaqs
+          .map((f) => ({
+            question: String(f.question || '').trim(),
+            answer: stripHtmlToText(String(f.answerHtml || '')),
+          }))
+          .filter((f) => f.question && f.answer)
+      : [];
 
   return (
     <>
+      {faqSchemaItems.length > 0 && <FAQPageSchema faqs={faqSchemaItems} />}
       {blocks.map((block, index) => {
         if (!block?.blockType) return null;
         const key = block.id || `${block.blockType}-${index}`;

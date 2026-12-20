@@ -44,7 +44,7 @@ export default function WhyChooseUs({
       icon: MapPin,
       title: "Local Knowledge",
       desc: "Drivers who know every corner and hidden gem",
-      stat: "500+",
+      stat: "25+",
       statLabel: "Destinations"
     },
     {

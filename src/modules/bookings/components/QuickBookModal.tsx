@@ -308,7 +308,7 @@ export default function QuickBookModal({
       setTimeout(() => {
         onClose();
         router.push(isEnquiry ? '/enquiry-confirmed' : '/booking-confirmed');
-      }, 700);
+      }, 150);
     } catch (err) {
       console.error('Submission failed:', err);
       setError('Submission failed. Please try again or call us directly.');

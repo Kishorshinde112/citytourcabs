@@ -59,9 +59,35 @@ const RATE_CARD_ROWS = [
   { vehicle: 'Crysta', h8: '₹3800', h10: '₹4500', h12: '₹5200', extraKm: '₹20/km', extraHr: '₹200/hr' },
 ];
 
-export default function MumbaiDarshanClient() {
+interface MumbaiDarshanCmsContent {
+  title?: string;
+  subtitle?: string;
+  description?: string;
+  rules?: string[];
+  coverageDetails?: string;
+  attractionTitle?: string;
+}
+
+export default function MumbaiDarshanClient({
+  cmsContent,
+}: {
+  cmsContent?: MumbaiDarshanCmsContent;
+} = {}) {
   const { phone } = useSiteSettings();
   const { openBooking, openEnquiry } = useBooking();
+
+  const heading = cmsContent?.title?.trim() || 'Mumbai Darshan';
+  const subtitle =
+    cmsContent?.subtitle?.trim() ||
+    'Discover Mumbai iconic landmarks with expert local driver-guides!';
+  const introDescription =
+    cmsContent?.description?.trim() ||
+    "Explore Mumbai's iconic landmarks with expert drivers who know every historic corner, scenic seaside view, and hidden culinary gem.";
+  const rulesList =
+    cmsContent?.rules && cmsContent.rules.length > 0 ? cmsContent.rules : RULES_LIST;
+  const highlightsTitle =
+    cmsContent?.attractionTitle?.trim() || 'Tour Highlights points to visit';
+  const coverageDetails = cmsContent?.coverageDetails?.trim();
 
   const handleOpenBookModal = (extra = {}) => {
     openBooking({
@@ -89,15 +115,17 @@ export default function MumbaiDarshanClient() {
             className="object-cover opacity-45"
             fill
             priority
-            sizes="(max-width: 768px) 100vw, 1200px"
+            fetchPriority="high"
+            loading="eager"
+            sizes="(max-width: 750px) 640px, 1024px"
             src="https://res.cloudinary.com/o0mbamog/image/upload/f_auto,q_auto,w_1200/v1792352358/citytourcabs/assets/tours/mumbai-darshan.jpg"
           />
           <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
             <h1 className="text-4xl sm:text-5xl font-extrabold font-display tracking-tight text-white">
-              Mumbai Darshan
+              {heading}
             </h1>
             <p className="text-lg sm:text-xl text-gray-100 max-w-2xl mx-auto font-medium">
-              Discover Mumbai iconic landmarks with expert local driver-guides!
+              {subtitle}
             </p>
             <div className="pt-3 flex flex-wrap justify-center items-center gap-3">
               <button
@@ -139,8 +167,8 @@ export default function MumbaiDarshanClient() {
                     <h2 className="text-lg font-bold text-emerald-700 flex items-center gap-2">
                       Get drivers who act as a guide
                     </h2>
-                    <p className="text-sm text-gray-700 mt-2 leading-relaxed">
-                      Explore Mumbai&apos;s iconic landmarks with expert drivers who know every historic corner, scenic seaside view, and hidden culinary gem.
+                    <p className="text-sm text-gray-700 mt-2 leading-relaxed whitespace-pre-line">
+                      {introDescription}
                     </p>
                     <div className="border-b border-dashed border-gray-300 my-6" />
                   </div>
@@ -151,7 +179,7 @@ export default function MumbaiDarshanClient() {
                       Rules To be Noted
                     </h2>
                     <div className="space-y-3">
-                      {RULES_LIST.map((rule, idx) => (
+                      {rulesList.map((rule, idx) => (
                         <div
                           key={idx}
                           className="flex items-start gap-2.5 text-xs sm:text-sm text-gray-700 leading-relaxed"
@@ -169,7 +197,7 @@ export default function MumbaiDarshanClient() {
                   {/* 3. Tour Highlights points to visit */}
                   <div>
                     <h2 className="text-xl font-bold font-display text-gray-900 mb-4">
-                      Tour Highlights points to visit
+                      {highlightsTitle}
                     </h2>
                     <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm space-y-3">
                       {TOUR_HIGHLIGHTS.map((spot, idx) => (
@@ -262,13 +290,19 @@ export default function MumbaiDarshanClient() {
                     Package Coverage Details
                   </div>
                   <div className="whitespace-pre-line text-gray-700 space-y-1">
-                    <p>In the 8 Hrs / 80 Kms package, around 8–10 places can be covered.</p>
-                    <p>In the 10 Hrs / 100 Kms package, around 10–12 places can be covered.</p>
-                    <p>In the 12 Hrs / 120 Kms package, around 14 or more places can be covered.</p>
-                    <p>For Tempo Traveller only ( 12 hrs 100 kms ) packages are available.</p>
-                    <p className="text-gray-600 text-[11px] pt-1">
-                      (The mentioned numbers may vary depending on traffic conditions and time spent at each location.)
-                    </p>
+                    {coverageDetails ? (
+                      <p>{coverageDetails}</p>
+                    ) : (
+                      <>
+                        <p>In the 8 Hrs / 80 Kms package, around 8–10 places can be covered.</p>
+                        <p>In the 10 Hrs / 100 Kms package, around 10–12 places can be covered.</p>
+                        <p>In the 12 Hrs / 120 Kms package, around 14 or more places can be covered.</p>
+                        <p>For Tempo Traveller only ( 12 hrs 100 kms ) packages are available.</p>
+                        <p className="text-gray-600 text-[11px] pt-1">
+                          (The mentioned numbers may vary depending on traffic conditions and time spent at each location.)
+                        </p>
+                      </>
+                    )}
                   </div>
                 </div>
 

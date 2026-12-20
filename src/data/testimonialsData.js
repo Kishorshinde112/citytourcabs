@@ -54,6 +54,6 @@ export const TESTIMONIALS_DATA = [
 export const STATS_DATA = [
   { value: "99.4%", label: "On-Time Arrival", sublabel: "Guaranteed Punctuality" },
   { value: "4.9/5", label: "Customer Rating", sublabel: "From 12,500+ Trips" },
-  { value: "500+", label: "Destinations Covered", sublabel: "Across Maharashtra" },
+  { value: "25+", label: "Destinations Covered", sublabel: "Across Maharashtra" },
   { value: "24/7", label: "Customer Support", sublabel: "Live Human Assistance" }
 ];
