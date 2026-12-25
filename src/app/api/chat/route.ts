@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { displayIndianPhone } from '@/lib/phone'
+import { getTourBySlug } from '@/modules/tours/queries'
 
 type ChatSettings = {
   phone?: string | null
@@ -10,7 +11,12 @@ type ChatSettings = {
   chatbotWebhookUrl?: string | null
 }
 
-function generateFallbackChatResponse(query: string, settings?: ChatSettings | null): string {
+async function fromPrice(slug: string): Promise<string> {
+  const tour = await getTourBySlug(slug)
+  return tour?.startingPrice ? ` from ${tour.startingPrice}` : ''
+}
+
+async function generateFallbackChatResponse(query: string, settings?: ChatSettings | null): Promise<string> {
   const q = (query || '').toLowerCase()
   const phone = displayIndianPhone(settings?.phone)
   const helpPhone = displayIndianPhone(settings?.helpPhone)
@@ -19,11 +25,11 @@ function generateFallbackChatResponse(query: string, settings?: ChatSettings | n
     : ''
 
   if (q.includes('mumbai') || q.includes('darshan')) {
-    return '🚖 **Mumbai Darshan Packages:**\n- Full-day guided sightseeing starting at just ₹2,499 (Sedan) / ₹3,499 (Ertiga SUV).\n- Covers Gateway of India, Marine Drive, Haji Ali, Siddhivinayak Temple, Bandra-Worli Sea Link, and more.\n- Includes toll, fuel, and experienced driver-cum-guide.\n\nWould you like to book or know timing options?'
+    return `🚖 **Mumbai Darshan Packages:**\n- Private guided sightseeing${await fromPrice('mumbai-darshan')} per car.\n- Covers Gateway of India, Marine Drive, Haji Ali, Siddhivinayak Temple, Bandra-Worli Sea Link, and more.\n- Includes fuel and an experienced driver-guide. Tolls, parking and entry tickets are extra.\n\nWould you like to book or know timing options?`
   }
 
   if (q.includes('lonavala') || q.includes('khandala')) {
-    return "⛰️ **Lonavala & Khandala Tour:**\n- Same-day return or overnight package.\n- Visit Tiger Point, Bhushi Dam, Lion's Point, Karla Caves & Wax Museum.\n- Fares start from ₹2,799 (Dzire) and ₹3,899 (Ertiga SUV) with transparent pricing.\n\nShall I arrange an instant quote for your travel date?"
+    return `⛰️ **Lonavala & Khandala Tour:**\n- Same-day return or overnight package.\n- Visit Tiger Point, Bhushi Dam, Lion's Point, Karla Caves & Wax Museum.\n- Same-day return${await fromPrice('lonavala-trip')}. Tolls and parking are extra.\n\nShall I arrange an instant quote for your travel date?`
   }
 
   if (q.includes('shirdi') || q.includes('jyotirlinga') || q.includes('ashtavinayak')) {
@@ -35,7 +41,7 @@ function generateFallbackChatResponse(query: string, settings?: ChatSettings | n
   }
 
   if (q.includes('fare') || q.includes('rate') || q.includes('price') || q.includes('cost') || q.includes('km') || q.includes('fleet')) {
-    return '🚘 **City Tour Cabs Fleet & Pricing:**\n- **Sedan (Swift Dzire/Etios)**: 4 Seater • Affordable, comfortable • Starting ₹13-14/km\n- **SUV (Maruti Ertiga/Carens)**: 6 Seater • Perfect for families • Starting ₹17-18/km\n- **Premium (Innova Crysta)**: 6/7 Seater • Maximum comfort & luxury • Starting ₹22-25/km\n- Zero hidden fees! All local rental & outstation packages have transparent pricing.'
+    return '🚘 **City Tour Cabs Fleet & Pricing:**\n- **Sedan (Swift Dzire/Etios)**: 4 Seater • Affordable, comfortable • Starting ₹13-14/km\n- **SUV (Maruti Ertiga/Carens)**: 6 Seater • Perfect for families • Starting ₹17-18/km\n- **Premium (Innova Crysta)**: 6/7 Seater • Maximum comfort & luxury • Starting ₹22-25/km\n- Tolls, parking and entry tickets are extra. All local rental & outstation packages have transparent pricing.'
   }
 
   if (q.includes('book') || q.includes('contact') || q.includes('call') || q.includes('phone') || q.includes('number') || q.includes('agent') || q.includes('help')) {
@@ -163,7 +169,7 @@ export async function POST(req: Request) {
       }
     }
 
-    const fallbackReply = generateFallbackChatResponse(message, siteSettings || await loadSettings())
+    const fallbackReply = await generateFallbackChatResponse(message, siteSettings || await loadSettings())
     return NextResponse.json({
       success: true,
       reply: fallbackReply,

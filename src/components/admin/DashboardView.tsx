@@ -1,390 +1,211 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Inbox, Clock, CheckCircle2, Check, Plus, ExternalLink, Edit } from 'lucide-react'
+import { useAuth } from '@payloadcms/ui'
+import { CalendarCheck, CalendarClock, Download, ImageUp, Inbox, MapPin, PhoneCall, Plus, RefreshCw, Settings } from 'lucide-react'
+import { formatTripDate, indiaDate, timeAgo } from '@/shared/lib/date'
+import { LeadContactActions } from './leads/LeadContactActions'
+import { LeadStatusSelect } from './leads/LeadStatusSelect'
 
 interface Lead {
-  id: string | number
+  id: string
   name: string
   phone: string
   route?: string
+  vehicle?: string
   date?: string
+  pickup_time?: string
+  pickup_address?: string
   status?: string
-  type?: string
   createdAt?: string
 }
 
+interface LeadList {
+  docs: Lead[]
+  totalDocs: number
+}
+
+interface DashboardData {
+  pending: LeadList
+  today: LeadList
+  tomorrow: LeadList
+  all: LeadList
+}
+
+const LEADS_URL = '/admin/collections/bookings'
+
+async function fetchLeads(query: string): Promise<LeadList> {
+  const res = await fetch(`/api/bookings?${query}`, { credentials: 'include' })
+  if (!res.ok) throw new Error(`Leads request failed (${res.status})`)
+  return res.json()
+}
+
+const LeadRow: React.FC<{ lead: Lead; detail: string; onChanged: () => void }> = ({ lead, detail, onChanged }) => (
+  <li className="ctc-lead">
+    <div className="ctc-lead__main">
+      <Link href={`${LEADS_URL}/${encodeURIComponent(lead.id)}`} className="ctc-lead__name">
+        {lead.name}
+      </Link>
+      <div className="ctc-lead__route">{lead.route || 'Trip not specified'}</div>
+      <div className="ctc-lead__detail">{detail}</div>
+    </div>
+    <div className="ctc-lead__side">
+      <LeadStatusSelect id={lead.id} name={lead.name} status={lead.status} onChanged={onChanged} />
+      <LeadContactActions phone={lead.phone} name={lead.name} route={lead.route} />
+    </div>
+  </li>
+)
+
 export const DashboardView: React.FC = () => {
-  const [leads, setLeads] = useState<Lead[]>([])
-  const [totalLeads, setTotalLeads] = useState<number>(0)
-  const [pendingCount, setPendingCount] = useState<number>(0)
-  const [confirmedCount, setConfirmedCount] = useState<number>(0)
-  const [completedCount, setCompletedCount] = useState<number>(0)
-  const [loading, setLoading] = useState<boolean>(true)
+  const { user } = useAuth()
+  const isAdmin = (user as { role?: string } | null)?.role === 'admin'
+  const [data, setData] = useState<DashboardData | null>(null)
+  const [error, setError] = useState(false)
+  const [refreshing, setRefreshing] = useState(false)
 
-  useEffect(() => {
-    async function fetchLeads() {
-      try {
-        const responses = await Promise.all([
-          fetch('/api/bookings?limit=10&sort=-createdAt'),
-          fetch('/api/bookings?limit=1&status=Pending'),
-          fetch('/api/bookings?limit=1&status=Confirmed'),
-          fetch('/api/bookings?limit=1&status=Completed'),
-        ])
-
-        const payloads = await Promise.all(
-          responses.map((res) => (res.ok ? res.json() : null)),
-        )
-
-        const recent = payloads[0]
-        if (recent) {
-          const docs: Lead[] = Array.isArray(recent.docs) ? recent.docs : []
-          setLeads(docs.slice(0, 10))
-          setTotalLeads(recent.totalDocs ?? docs.length)
-        }
-
-        setPendingCount(payloads[1]?.totalDocs ?? 0)
-        setConfirmedCount(payloads[2]?.totalDocs ?? 0)
-        setCompletedCount(payloads[3]?.totalDocs ?? 0)
-      } catch (err) {
-        console.error('Failed to fetch dashboard leads:', err)
-      } finally {
-        setLoading(false)
-      }
+  const load = useCallback(async () => {
+    setRefreshing(true)
+    try {
+      const [pending, today, tomorrow, all] = await Promise.all([
+        fetchLeads('status=Pending&limit=8'),
+        fetchLeads(`date=${indiaDate()}&active=1&limit=20`),
+        fetchLeads(`date=${indiaDate(1)}&active=1&limit=20`),
+        fetchLeads('limit=1'),
+      ])
+      setData({ pending, today, tomorrow, all })
+      setError(false)
+    } catch (err) {
+      console.error('[Dashboard]', err)
+      setError(true)
+    } finally {
+      setRefreshing(false)
     }
-
-    fetchLeads()
   }, [])
 
+  useEffect(() => {
+    load()
+  }, [load])
+
+  const dateFilter = (offset: number) => `${LEADS_URL}?where[date][equals]=${indiaDate(offset)}`
+  const stats = [
+    { label: 'Waiting for a call', value: data?.pending.totalDocs, href: `${LEADS_URL}?where[status][equals]=Pending`, icon: PhoneCall, tone: 'attention' },
+    { label: 'Trips today', value: data?.today.totalDocs, href: dateFilter(0), icon: CalendarCheck },
+    { label: 'Trips tomorrow', value: data?.tomorrow.totalDocs, href: dateFilter(1), icon: CalendarClock },
+    { label: 'All leads', value: data?.all.totalDocs, href: LEADS_URL, icon: Inbox },
+  ]
+
+  const tripDetail = (lead: Lead) =>
+    [lead.pickup_time || 'Pickup time not set', lead.vehicle, lead.pickup_address].filter(Boolean).join(' · ')
+
+  const trips = [
+    { title: 'Today', list: data?.today, empty: 'No trips today.' },
+    { title: 'Tomorrow', list: data?.tomorrow, empty: 'No trips tomorrow.' },
+  ]
+
   return (
-    <div style={{ padding: '24px', maxWidth: '1400px', margin: '0 auto' }}>
-      {/* Top Bar with Quick Actions */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: '20px',
-        }}
-      >
+    <div className="ctc-dash">
+      <header className="ctc-dash__head">
         <div>
-          <h1 style={{ fontSize: '20px', fontWeight: 700, margin: '0 0 4px', color: '#0F172A' }}>
-            Operational Overview
-          </h1>
-          <p style={{ margin: 0, fontSize: '13px', color: '#64748B' }}>
-            City Tour Cabs CMS & Lead Management Portal
-          </p>
+          <h1>Dashboard</h1>
+          <p className="ctc-muted">{formatTripDate(indiaDate())}</p>
         </div>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          <Link
-            href="/admin/collections/tours"
-            className="table-action-btn"
-            style={{
-              padding: '6px 12px',
-              fontSize: '12px',
-              fontWeight: 600,
-              backgroundColor: '#FEF08A',
-              borderColor: '#EAB308',
-              color: '#854D0E',
-            }}
-          >
-            Tour Packages (10)
+        <div className="ctc-dash__actions">
+          <button type="button" className="ctc-btn" onClick={load} disabled={refreshing}>
+            <RefreshCw size={15} aria-hidden="true" /> {refreshing ? 'Refreshing…' : 'Refresh'}
+          </button>
+          {isAdmin && (
+            <Link href={`${LEADS_URL}/create`} className="ctc-btn ctc-btn--primary">
+              <Plus size={15} aria-hidden="true" /> Add lead
+            </Link>
+          )}
+        </div>
+      </header>
+
+      {error && (
+        <div className="ctc-alert" role="alert">
+          <span>Leads could not be loaded. Check your connection, then try again.</span>
+          <button type="button" className="ctc-btn" onClick={load}>
+            Try again
+          </button>
+        </div>
+      )}
+
+      <nav className="ctc-stats" aria-label="Lead summary">
+        {stats.map(({ label, value, href, icon: StatIcon, tone }) => (
+          <Link key={label} href={href} className={`ctc-stat${tone && value ? ` ctc-stat--${tone}` : ''}`}>
+            <span className="ctc-stat__label">
+              <StatIcon size={16} aria-hidden="true" /> {label}
+            </span>
+            <span className="ctc-stat__value">{value ?? '–'}</span>
           </Link>
-          <Link
-            href="/admin/collections/pages"
-            className="table-action-btn"
-            style={{ padding: '6px 12px', fontSize: '12px', fontWeight: 600 }}
-          >
-            <Edit size={14} /> Edit Pages
-          </Link>
-          <a
-            href="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="table-action-btn"
-            style={{ padding: '6px 12px', fontSize: '12px', fontWeight: 600 }}
-          >
-            <ExternalLink size={14} /> Live Site
-          </a>
-        </div>
-      </div>
+        ))}
+      </nav>
 
-      {/* Metric KPI Cards */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-          gap: '16px',
-          marginBottom: '28px',
-        }}
-      >
-        {/* Total Leads */}
-        <div
-          style={{
-            background: '#FFFFFF',
-            border: '1px solid #E2E8F0',
-            borderRadius: '8px',
-            padding: '16px',
-            boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: '8px',
-            }}
-          >
-            <span
-              style={{
-                fontSize: '12px',
-                fontWeight: 600,
-                color: '#64748B',
-                textTransform: 'uppercase',
-              }}
-            >
-              Total Leads
-            </span>
-            <Inbox size={16} color="#3B82F6" />
+      <div className="ctc-dash__grid">
+        <section className="ctc-panel" aria-labelledby="ctc-pending">
+          <div className="ctc-panel__head">
+            <h2 id="ctc-pending">Waiting for a call</h2>
+            <Link href={`${LEADS_URL}?where[status][equals]=Pending`} className="ctc-link">
+              See all pending
+            </Link>
           </div>
-          <div style={{ fontSize: '24px', fontWeight: 700, color: '#0F172A' }}>
-            {loading ? '—' : totalLeads}
-          </div>
-        </div>
+          {!data ? (
+            <p className="ctc-panel__empty">{error ? 'Not loaded.' : 'Loading leads…'}</p>
+          ) : data.pending.docs.length === 0 ? (
+            <p className="ctc-panel__empty">Every lead has been followed up.</p>
+          ) : (
+            <ul className="ctc-leads">
+              {data.pending.docs.map((lead) => (
+                <LeadRow
+                  key={lead.id}
+                  lead={lead}
+                  detail={`Travels ${formatTripDate(lead.date || '') || 'date not set'} · received ${timeAgo(lead.createdAt)}`}
+                  onChanged={load}
+                />
+              ))}
+            </ul>
+          )}
+        </section>
 
-        {/* Pending */}
-        <div
-          style={{
-            background: '#FFFFFF',
-            border: '1px solid #E2E8F0',
-            borderRadius: '8px',
-            padding: '16px',
-            boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: '8px',
-            }}
-          >
-            <span
-              style={{
-                fontSize: '12px',
-                fontWeight: 600,
-                color: '#B45309',
-                textTransform: 'uppercase',
-              }}
-            >
-              Pending
-            </span>
-            <Clock size={16} color="#F59E0B" />
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 700, color: '#B45309' }}>
-            {loading ? '—' : pendingCount}
-          </div>
-        </div>
+        <div className="ctc-dash__side">
+          <section className="ctc-panel" aria-labelledby="ctc-trips">
+            <div className="ctc-panel__head">
+              <h2 id="ctc-trips">Upcoming trips</h2>
+            </div>
+            {trips.map(({ title, list, empty }) => (
+              <div key={title}>
+                <h3 className="ctc-panel__sub">{title}</h3>
+                {!list ? (
+                  <p className="ctc-panel__empty">{error ? 'Not loaded.' : 'Loading trips…'}</p>
+                ) : list.docs.length === 0 ? (
+                  <p className="ctc-panel__empty">{empty}</p>
+                ) : (
+                  <ul className="ctc-leads">
+                    {list.docs.map((lead) => (
+                      <LeadRow key={lead.id} lead={lead} detail={tripDetail(lead)} onChanged={load} />
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </section>
 
-        {/* Confirmed */}
-        <div
-          style={{
-            background: '#FFFFFF',
-            border: '1px solid #E2E8F0',
-            borderRadius: '8px',
-            padding: '16px',
-            boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: '8px',
-            }}
-          >
-            <span
-              style={{
-                fontSize: '12px',
-                fontWeight: 600,
-                color: '#047857',
-                textTransform: 'uppercase',
-              }}
-            >
-              Confirmed
-            </span>
-            <CheckCircle2 size={16} color="#10B981" />
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 700, color: '#047857' }}>
-            {loading ? '—' : confirmedCount}
-          </div>
-        </div>
-
-        {/* Completed */}
-        <div
-          style={{
-            background: '#FFFFFF',
-            border: '1px solid #E2E8F0',
-            borderRadius: '8px',
-            padding: '16px',
-            boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: '8px',
-            }}
-          >
-            <span
-              style={{
-                fontSize: '12px',
-                fontWeight: 600,
-                color: '#475569',
-                textTransform: 'uppercase',
-              }}
-            >
-              Completed
-            </span>
-            <Check size={16} color="#64748B" />
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 700, color: '#334155' }}>
-            {loading ? '—' : completedCount}
-          </div>
-        </div>
-      </div>
-
-      {/* Recent Submissions Table */}
-      <div
-        style={{
-          background: '#FFFFFF',
-          border: '1px solid #E2E8F0',
-          borderRadius: '8px',
-          overflow: 'hidden',
-          boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '14px 18px',
-            borderBottom: '1px solid #E2E8F0',
-            background: '#F8FAFC',
-          }}
-        >
-          <h2 style={{ fontSize: '14px', fontWeight: 700, margin: 0, color: '#0F172A' }}>
-            Recent Form Submissions
-          </h2>
-          <Link
-            href="/admin/collections/bookings"
-            style={{ fontSize: '12px', fontWeight: 600, color: '#2563EB', textDecoration: 'none' }}
-          >
-            View All Submissions →
-          </Link>
-        </div>
-
-        <div style={{ overflowX: 'auto' }}>
-          <table className="table" style={{ margin: 0, border: 'none', borderRadius: 0 }}>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Type</th>
-                <th>Customer</th>
-                <th>Phone</th>
-                <th>Destination / Tour</th>
-                <th>Date</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={8} style={{ textAlign: 'center', padding: '24px', color: '#94A3B8' }}>
-                    Loading submissions...
-                  </td>
-                </tr>
-              ) : leads.length === 0 ? (
-                <tr>
-                  <td colSpan={8} style={{ textAlign: 'center', padding: '24px', color: '#94A3B8' }}>
-                    No form submissions found.
-                  </td>
-                </tr>
-              ) : (
-                leads.map((lead) => {
-                  const status = (lead.status || 'pending').toLowerCase()
-                  const statusClass =
-                    status === 'in_progress' || status === 'in-progress'
-                      ? 'status-pill status-pill--in_progress'
-                      : status === 'confirmed'
-                      ? 'status-pill status-pill--confirmed'
-                      : status === 'completed'
-                      ? 'status-pill status-pill--completed'
-                      : status === 'cancelled'
-                      ? 'status-pill status-pill--cancelled'
-                      : 'status-pill status-pill--pending'
-
-                  return (
-                    <tr key={lead.id}>
-                      <td style={{ fontWeight: 600, color: '#64748B' }}>#{lead.id}</td>
-                      <td>
-                        <span
-                          className={
-                            String(lead.type || '').toLowerCase() === 'booking'
-                              ? 'lead-type-badge lead-type-badge--booking'
-                              : 'lead-type-badge lead-type-badge--quick_enquiry'
-                          }
-                        >
-                          {String(lead.type || '').toLowerCase() === 'booking' ? 'Booking' : 'Enquiry'}
-                        </span>
-                      </td>
-                      <td style={{ fontWeight: 600 }}>{lead.name}</td>
-                      <td>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                          <span>{lead.phone}</span>
-                          <a
-                            href={`tel:${lead.phone.replace(/[^0-9+]/g, '')}`}
-                            className="table-action-btn"
-                          >
-                            Call
-                          </a>
-                        </div>
-                      </td>
-                      <td>{lead.route || '—'}</td>
-                      <td>{lead.date || '—'}</td>
-                      <td>
-                        <span className={statusClass}>{lead.status || 'pending'}</span>
-                      </td>
-                      <td>
-                        <Link
-                          href={`/admin/collections/bookings?id=${lead.id}`}
-                          className="table-action-btn"
-                          style={{
-                            fontWeight: 600,
-                            color: '#1E40AF',
-                            backgroundColor: '#EFF6FF',
-                            borderColor: '#BFDBFE',
-                            whiteSpace: 'nowrap',
-                            padding: '4px 10px',
-                          }}
-                        >
-                          Open Lead
-                        </Link>
-                      </td>
-                    </tr>
-                  )
-                })
+          <section className="ctc-panel" aria-labelledby="ctc-shortcuts">
+            <div className="ctc-panel__head">
+              <h2 id="ctc-shortcuts">Shortcuts</h2>
+            </div>
+            <div className="ctc-shortcuts">
+              {isAdmin && (
+                <>
+                  <Link href="/admin/collections/tours"><MapPin size={16} aria-hidden="true" /> Edit tours and prices</Link>
+                  <Link href="/admin/collections/media/create"><ImageUp size={16} aria-hidden="true" /> Upload a photo</Link>
+                  <Link href="/admin/globals/site-settings"><Settings size={16} aria-hidden="true" /> Phone, email and popup</Link>
+                </>
               )}
-            </tbody>
-          </table>
+              <a href="/api/bookings/export" download><Download size={16} aria-hidden="true" /> Export leads to CSV</a>
+            </div>
+          </section>
         </div>
       </div>
     </div>

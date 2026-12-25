@@ -6,66 +6,32 @@ import { Phone, Check, Sparkles, ArrowRight } from 'lucide-react';
 import { useBooking } from '@/components/booking/BookingContext';
 import { useSiteSettings } from '@/store/settingsStore';
 import ScrollReveal from '@/components/common/ScrollReveal';
+import { fieldProps, listProps, rowProps } from '@/lib/editable';
+import { DEFAULT_RATE_COLUMNS, MAX_RATE_COLUMNS, readRateCell } from '@/modules/tours/rateColumns';
+import { standardTourText, type TourText } from '@/modules/tours/pageText';
+import type { AttractionSpot, RateTableRow } from '@/modules/tours/types';
 import { displayIndianPhone, telHref } from '@/lib/phone';
 
-interface HighlightSpot {
-  name: string;
-  desc: string;
-}
+const DEFAULT_HERO_IMAGE =
+  'https://res.cloudinary.com/o0mbamog/image/upload/f_auto,q_auto,w_1200/v1792352358/citytourcabs/assets/tours/mumbai-darshan.jpg';
+const ORIGINAL_CMS_PHOTO = 'bd08021da8c244de8eafa9a4f86c4e2a30099151_yk3fsq4Dd4';
 
-const TOUR_HIGHLIGHTS: HighlightSpot[] = [
-  { name: 'Gateway of India', desc: 'Historic 20th-century monument overlooking the Arabian Sea' },
-  { name: 'Taj Mahal Palace Hotel', desc: 'Legendary luxury hotel with iconic heritage architecture' },
-  { name: 'Marine Drive', desc: "Queen's Necklace promenade with stunning seaside views" },
-  { name: 'Girgaon Chowpatty Viewing Deck', desc: 'Famous beach known for Mumbai street food and scenic sunset' },
-  { name: 'Kamla Nehru Park', desc: "Lush park on Malabar Hill with the Old Woman's Shoe" },
-  { name: 'Hanging Gardens', desc: 'Terraced gardens perched at the top of Malabar Hill' },
-  { name: 'Malabar Hill Elevated Nature Trail', desc: '485m treetop wooden walkway behind Kamala Nehru Park with panoramic Marine Drive views' },
-  { name: 'Mumbai Coastal Road & Promenade', desc: 'Fast, scenic sea corridor connecting Marine Drive directly to Worli and Bandra-Worli Sea Link' },
-  { name: 'Chhatrapati Shivaji Maharaj Museum', desc: 'Premier art and history museum in Mumbai' },
-  { name: 'Flora Fountain', desc: 'Historic architectural landmark at Hutatma Chowk' },
-  { name: 'Elephanta Caves', desc: 'Ancient rock-cut cave temples on Elephanta Island' },
-  { name: 'Haji Ali Dargah', desc: 'Iconic mosque and tomb situated on an islet in Worli Bay' },
-  { name: 'Mahalaxmi Temple', desc: 'Celebrated Hindu temple dedicated to Goddess Lakshmi' },
-  { name: 'Mahalaxmi Racecourse', desc: 'Historic horse-racing track spanning 225 acres' },
-  { name: 'Chhatrapati Shivaji Maharaj Terminus', desc: 'UNESCO World Heritage railway terminus' },
-  { name: 'Colaba Causeway', desc: 'Vibrant street shopping hub with cafes and boutiques' },
-  { name: 'Worli Sea Face', desc: 'Picturesque coastal promenade with waves crashing on rocks' },
-  { name: 'Nehru Science Centre & Planetarium', desc: 'Interactive hands-on science galleries and iconic astronomical shows' },
-  { name: 'Siddhivinayak Temple', desc: 'Renowned temple dedicated to Lord Shri Ganesha' },
-  { name: 'Bandra-Worli Sea Link', desc: 'Modern 8-lane cable-stayed bridge spanning Mahim Bay' },
-  { name: 'Bandra Bandstand', desc: 'Celebrity residences and scenic rocky shoreline walk' },
-  { name: 'Mount Mary Basilica', desc: 'Centuries-old Roman Catholic basilica in Bandra' },
-  { name: 'Juhu Beach', desc: 'Sprawling sandy beach famous for sunsets and Mumbai snacks' },
-  { name: 'ISKCON Temple, Juhu', desc: 'Grand spiritual complex dedicated to Lord Krishna' }
-];
-
-const RULES_LIST = [
-  'Toll parking and entry tickets are not included in the car hire charges',
-  '(Flexible pick-up timing and doorstep pick up)',
-  'You can add or skip places of your choice.',
-  'You can take your own time at each spot.',
-  'Cancellation charge of Rs 500/- will be applicable if the booking is Cancelled after arrival of driver',
-  'Night Allowance of Rs.500/- will be applicable after 11pm (Only for Tempo Traveller)',
-  'All bookings are charged for the full package duration. For eg, if you book 8 hours and 80 km, even if you return the car in 6 hrs, you still must pay for the full 8 you booked (Applicable on all packages)',
-  'Time and kilometres are calculated from your pickup point to pickup point (if the drop location is different then extra charges might applicable)'
-];
-
-const RATE_CARD_ROWS = [
-  { vehicle: 'WagonR', h8: '₹2300', h10: '₹2800', h12: '₹3400', extraKm: '₹12/km', extraHr: '₹120/hr' },
-  { vehicle: 'Sedan', h8: '₹2500', h10: '₹3200', h12: '₹3800', extraKm: '₹14/km', extraHr: '₹140/hr' },
-  { vehicle: 'Ertiga', h8: '₹3200', h10: '₹3800', h12: '₹4400', extraKm: '₹16/km', extraHr: '₹160/hr' },
-  { vehicle: 'Kia Carens', h8: '₹3500', h10: '₹4200', h12: '₹4800', extraKm: '₹18/km', extraHr: '₹180/hr' },
-  { vehicle: 'Crysta', h8: '₹3800', h10: '₹4500', h12: '₹5200', extraKm: '₹20/km', extraHr: '₹200/hr' },
-];
-
-interface MumbaiDarshanCmsContent {
+export interface MumbaiDarshanCmsContent {
   title?: string;
+  text?: TourText;
+  /** Set only by the admin's page editor. */
+  editable?: boolean;
+  heroImage?: string;
   subtitle?: string;
   description?: string;
   rules?: string[];
   coverageDetails?: string;
   attractionTitle?: string;
+  attractions?: AttractionSpot[];
+  rateColumns?: { colName: string }[];
+  rates?: RateTableRow[];
+  tempoTraveller13Rate?: string;
+  tempoTraveller17Rate?: string;
 }
 
 export default function MumbaiDarshanClient({
@@ -75,19 +41,34 @@ export default function MumbaiDarshanClient({
 } = {}) {
   const { phone } = useSiteSettings();
   const { openBooking, openEnquiry } = useBooking();
+  const editable = cmsContent?.editable;
+  const edit = (field: string, hint?: string, multiline?: boolean) =>
+    fieldProps(editable, field, { hint, multiline });
 
-  const heading = cmsContent?.title?.trim() || 'Mumbai Darshan';
+  const text = cmsContent?.text || standardTourText('mumbai-darshan', cmsContent?.title?.trim() || 'Mumbai Darshan');
+  // The tour's original CMS photo was never used on this page; a photo chosen later is.
+  const heroImage =
+    cmsContent?.heroImage && !cmsContent.heroImage.includes(ORIGINAL_CMS_PHOTO)
+      ? cmsContent.heroImage
+      : DEFAULT_HERO_IMAGE;
   const subtitle =
     cmsContent?.subtitle?.trim() ||
     'Discover Mumbai iconic landmarks with expert local driver-guides!';
   const introDescription =
     cmsContent?.description?.trim() ||
     "Explore Mumbai's iconic landmarks with expert drivers who know every historic corner, scenic seaside view, and hidden culinary gem.";
-  const rulesList =
-    cmsContent?.rules && cmsContent.rules.length > 0 ? cmsContent.rules : RULES_LIST;
+  const rulesList = cmsContent?.rules || [];
+  const attractions = cmsContent?.attractions || [];
+  const rates = cmsContent?.rates || [];
+  const coverageDetails = cmsContent?.coverageDetails?.trim();
+  const columnNames = (cmsContent?.rateColumns || []).map((c) => c.colName).slice(0, MAX_RATE_COLUMNS);
+  const columns = columnNames.length > 0 ? columnNames : DEFAULT_RATE_COLUMNS;
+  const travellers = [
+    { name: '13 Seater A/C Traveller', field: 'tempoTraveller13Rate', rate: cmsContent?.tempoTraveller13Rate },
+    { name: '17 Seater A/C Traveller', field: 'tempoTraveller17Rate', rate: cmsContent?.tempoTraveller17Rate },
+  ].filter((t) => t.rate || editable);
   const highlightsTitle =
     cmsContent?.attractionTitle?.trim() || 'Tour Highlights points to visit';
-  const coverageDetails = cmsContent?.coverageDetails?.trim();
 
   const handleOpenBookModal = (extra = {}) => {
     openBooking({
@@ -118,13 +99,13 @@ export default function MumbaiDarshanClient({
             fetchPriority="high"
             loading="eager"
             sizes="(max-width: 750px) 640px, 1024px"
-            src="https://res.cloudinary.com/o0mbamog/image/upload/f_auto,q_auto,w_1200/v1792352358/citytourcabs/assets/tours/mumbai-darshan.jpg"
+            src={heroImage}
           />
           <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
-            <h1 className="text-4xl sm:text-5xl font-extrabold font-display tracking-tight text-white">
-              {heading}
+            <h1 {...edit('text.heading')} className="text-4xl sm:text-5xl font-extrabold font-display tracking-tight text-white">
+              {text.heading}
             </h1>
-            <p className="text-lg sm:text-xl text-gray-100 max-w-2xl mx-auto font-medium">
+            <p {...edit('subtitle')} className="text-lg sm:text-xl text-gray-100 max-w-2xl mx-auto font-medium">
               {subtitle}
             </p>
             <div className="pt-3 flex flex-wrap justify-center items-center gap-3">
@@ -164,28 +145,91 @@ export default function MumbaiDarshanClient({
                 <ScrollReveal>
                   {/* 1. Tagline */}
                   <div>
-                    <h2 className="text-lg font-bold text-emerald-700 flex items-center gap-2">
-                      Get drivers who act as a guide
+                    <h2 {...edit('text.guideMessage')} className="text-lg font-bold text-emerald-700 flex items-center gap-2">
+                      {text.guideMessage}
                     </h2>
-                    <p className="text-sm text-gray-700 mt-2 leading-relaxed whitespace-pre-line">
+                    <p {...edit('description', undefined, true)} className="text-sm text-gray-700 mt-2 leading-relaxed whitespace-pre-line">
                       {introDescription}
                     </p>
+                    {/* 1. Rate Card Table */}
+                    <div
+                      id="rate-card"
+                      className="mt-6 scroll-mt-24 bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm"
+                    >
+                      <div className="bg-[#0F6EB8] text-white p-4 font-black text-base flex items-center justify-between">
+                        <span {...edit('text.rateHeading')}>{text.rateHeading}</span>
+                      </div>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-xs text-left border-collapse">
+                          <thead>
+                            <tr className="bg-blue-50/80 text-gray-800 text-[11px] font-extrabold border-t border-blue-200">
+                              <th className="p-3 border-r border-gray-200">Vehicle</th>
+                              {columns.map((name, idx) => (
+                                <th
+                                  key={idx}
+                                  {...edit(`column.${idx}`, 'Package')}
+                                  className={`p-3 text-center ${idx < columns.length - 1 ? 'border-r border-gray-200' : ''}`}
+                                >
+                                  {name}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody {...listProps(editable, 'rate')} className="divide-y divide-gray-200 text-gray-700 font-medium">
+                            {rates.map((row, idx) => (
+                              <tr key={idx} {...rowProps(editable, `rate.${idx}`)} className="hover:bg-blue-50/40 transition">
+                                <td {...edit(`rate.${idx}.vehicle`, 'Vehicle')} className="p-3 font-bold border-r border-gray-200 text-gray-900">
+                                  {row.vehicle}
+                                </td>
+                                {columns.map((_, col) => (
+                                  <td
+                                    key={col}
+                                    {...edit(`rate.${idx}.${col}`, '-', true)}
+                                    className={`p-3 text-center whitespace-pre-line ${
+                                      col < columns.length - 1 ? 'border-r border-gray-200' : 'text-[11px] text-gray-600'
+                                    }`}
+                                  >
+                                    {readRateCell(row, columns.length, col).replace(/\s*\|\s*/g, '\n') || '-'}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                            {travellers.map(({ name, field, rate }) => (
+                              <tr key={name} className="bg-gray-50/70">
+                                <td className="p-3 font-bold border-r border-gray-200 text-gray-900">{name}</td>
+                                <td colSpan={columns.length} className="p-3 text-center font-semibold text-gray-700">
+                                  {editable ? <span {...edit('text.travellerNote')}>{text.travellerNote}</span> : text.travellerNote}{' '}
+                                  <span {...edit(field, 'No price: hidden')} className="text-gray-900 font-bold">{rate}</span>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    {(coverageDetails || editable) && (
+                      <div className="mt-4 bg-white rounded-2xl border border-gray-200 p-5 text-xs sm:text-sm text-gray-700 space-y-2 leading-relaxed shadow-sm">
+                        <div {...edit('text.coverageHeading')} className="font-bold text-gray-900 text-sm mb-1">{text.coverageHeading}</div>
+                        <p {...edit('coverageDetails', 'What each package covers', true)} className="font-bold text-gray-800 whitespace-pre-line">{coverageDetails}</p>
+                      </div>
+                    )}
                     <div className="border-b border-dashed border-gray-300 my-6" />
                   </div>
 
                   {/* 2. Rules To be Noted */}
                   <div>
-                    <h2 className="text-xl font-bold font-display text-gray-900 mb-4">
-                      Rules To be Noted
+                    <h2 {...edit('text.rulesHeading')} className="text-xl font-bold font-display text-gray-900 mb-4">
+                      {text.rulesHeading}
                     </h2>
-                    <div className="space-y-3">
+                    <div {...listProps(editable, 'rule')} className="space-y-3">
                       {rulesList.map((rule, idx) => (
                         <div
                           key={idx}
+                          {...rowProps(editable, `rule.${idx}`)}
                           className="flex items-start gap-2.5 text-xs sm:text-sm text-gray-700 leading-relaxed"
                         >
                           <Check className="w-4 h-4 text-orange-700 shrink-0 mt-0.5" aria-hidden="true" />
-                          <span className={idx === 0 ? 'text-red-700 font-medium' : 'text-gray-700'}>
+                          <span {...edit(`rule.${idx}`, 'Write the rule')} className={idx === 0 ? 'text-red-700 font-medium' : 'text-gray-700'}>
                             {rule}
                           </span>
                         </div>
@@ -196,18 +240,24 @@ export default function MumbaiDarshanClient({
 
                   {/* 3. Tour Highlights points to visit */}
                   <div>
-                    <h2 className="text-xl font-bold font-display text-gray-900 mb-4">
+                    <h2 {...edit('attractionTitle')} className="text-xl font-bold font-display text-gray-900 mb-4">
                       {highlightsTitle}
                     </h2>
-                    <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm space-y-3">
-                      {TOUR_HIGHLIGHTS.map((spot, idx) => (
-                        <div key={idx} className="flex items-start gap-3">
-                          <span className="text-xl shrink-0 mt-0.5" aria-hidden="true">📍</span>
-                          <div>
-                            <span className="font-bold text-gray-900 text-sm">
-                              {spot.name}
-                            </span>
-                            <p className="text-xs text-gray-600 mt-0.5 leading-relaxed">
+                    <div {...listProps(editable, 'place')} className="bg-white border border-slate-200 rounded-2xl px-5 py-1.5 shadow-xs divide-y divide-slate-100">
+                      {attractions.map((spot, idx) => (
+                        <div key={idx} {...rowProps(editable, `place.${idx}`)} className="flex items-start gap-3.5 py-3.5">
+                          <span
+                            className="w-7 h-7 rounded-full bg-blue-50 text-[#0F6EB8] text-[13px] font-bold inline-flex items-center justify-center shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          >
+                            {idx + 1}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="font-bold text-slate-900 text-[15px] leading-snug">
+                              <span {...edit(`place.${idx}.emoji`, '📍')} aria-hidden="true">{spot.emoji || '📍'} </span>
+                              {editable ? <span {...edit(`place.${idx}.name`, 'Place name')}>{spot.name}</span> : spot.name}
+                            </div>
+                            <p {...edit(`place.${idx}.desc`, 'Short description')} className="text-sm text-slate-600 mt-0.5 leading-relaxed">
                               {spot.desc}
                             </p>
                           </div>
@@ -221,101 +271,16 @@ export default function MumbaiDarshanClient({
               {/* ================= RIGHT COLUMN: STICKY SIDEBAR ================= */}
               <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
                 <ScrollReveal delay={0.1}>
-                  {/* 1. Rate Card Table */}
-                  <div
-                    id="rate-card"
-                    className="scroll-mt-24 bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm"
-                  >
-                  <div className="bg-[#0F6EB8] text-white p-4 font-black text-base flex items-center justify-between">
-                    <span>Rate Card</span>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-xs text-left border-collapse">
-                      <thead>
-                        <tr className="bg-blue-50/80 text-gray-800 text-[11px] font-extrabold border-t border-blue-200">
-                          <th className="p-3 border-r border-gray-200">Vehicle</th>
-                          <th className="p-3 text-center border-r border-gray-200">8 Hrs / 80 Kms</th>
-                          <th className="p-3 text-center border-r border-gray-200">10 Hrs / 100 Kms</th>
-                          <th className="p-3 text-center border-r border-gray-200">12 Hrs / 120 Kms</th>
-                          <th className="p-3 text-center">Extra Kms / Extra Hrs</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-200 text-gray-700 font-medium">
-                        {RATE_CARD_ROWS.map((row, idx) => (
-                          <tr key={idx} className="hover:bg-blue-50/40 transition">
-                            <td className="p-3 font-bold border-r border-gray-200 text-gray-900">
-                              {row.vehicle}
-                            </td>
-                            <td className="p-3 text-center border-r border-gray-200 font-medium">
-                              {row.h8}
-                            </td>
-                            <td className="p-3 text-center border-r border-gray-200 font-medium">
-                              {row.h10}
-                            </td>
-                            <td className="p-3 text-center border-r border-gray-200 font-medium">
-                              {row.h12}
-                            </td>
-                            <td className="p-3 text-center text-[11px] whitespace-pre-line text-gray-600">
-                              <div>{row.extraKm}</div>
-                              <div>{row.extraHr}</div>
-                            </td>
-                          </tr>
-                        ))}
-                        <tr className="bg-gray-50/70">
-                          <td className="p-3 font-bold border-r border-gray-200 text-gray-900">
-                            13 Seater A/C Traveller
-                          </td>
-                          <td colSpan={4} className="p-3 text-center font-semibold text-gray-700">
-                            Full Day Mumbai Darshan ( 12 hrs 100 kms ) ={' '}
-                            <span className="text-gray-900 font-bold">Rs.8500/-</span>
-                          </td>
-                        </tr>
-                        <tr className="bg-gray-50/70">
-                          <td className="p-3 font-bold border-r border-gray-200 text-gray-900">
-                            17 Seater A/C Traveller
-                          </td>
-                          <td colSpan={4} className="p-3 text-center font-semibold text-gray-700">
-                            Full Day Mumbai Darshan ( 12 hrs 100 kms ) ={' '}
-                            <span className="text-gray-900 font-bold">Rs.9500/-</span>
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                {/* 2. Package Coverage Details Card */}
-                <div className="bg-white rounded-2xl border border-gray-200 p-5 text-xs text-gray-700 space-y-2 leading-relaxed shadow-sm">
-                  <div className="font-bold text-gray-900 text-sm mb-1">
-                    Package Coverage Details
-                  </div>
-                  <div className="whitespace-pre-line text-gray-700 space-y-1">
-                    {coverageDetails ? (
-                      <p>{coverageDetails}</p>
-                    ) : (
-                      <>
-                        <p>In the 8 Hrs / 80 Kms package, around 8–10 places can be covered.</p>
-                        <p>In the 10 Hrs / 100 Kms package, around 10–12 places can be covered.</p>
-                        <p>In the 12 Hrs / 120 Kms package, around 14 or more places can be covered.</p>
-                        <p>For Tempo Traveller only ( 12 hrs 100 kms ) packages are available.</p>
-                        <p className="text-gray-600 text-[11px] pt-1">
-                          (The mentioned numbers may vary depending on traffic conditions and time spent at each location.)
-                        </p>
-                      </>
-                    )}
-                  </div>
-                </div>
-
                 {/* 3. Quick Booking Card */}
                 <div className="bg-[#fff7ed]/50 rounded-2xl border-2 border-orange-400 p-6 space-y-4 shadow-sm">
                   <h2 className="text-lg font-black text-gray-900 flex items-center justify-between">
-                    <span>Quick Booking</span>
+                    <span {...edit('text.bookingHeading')}>{text.bookingHeading}</span>
                     <span className="text-xs bg-orange-700 text-white px-2 py-0.5 rounded font-extrabold">
                       Instant
                     </span>
                   </h2>
-                  <p className="text-xs text-gray-600">
-                    Get instant driver &amp; cab confirmation for your Mumbai Darshan
+                  <p {...edit('text.bookingText')} className="text-xs text-gray-600">
+                    {text.bookingText}
                   </p>
                   <button
                     type="button"

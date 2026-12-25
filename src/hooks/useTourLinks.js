@@ -1,5 +1,6 @@
 'use client';
 
+import { tourDisplayName } from '@/modules/tours/displayName';
 import { useEffect, useState } from 'react';
 
 export const DEFAULT_TOUR_LINKS = [
@@ -40,7 +41,10 @@ export default function useTourLinks() {
             : [];
         const mapped = docs
           .filter((tour) => tour?.slug && tour?.title)
-          .map((tour) => ({ name: tour.title, href: `/tours/${tour.slug}` }));
+          .map((tour) => ({
+            name: tourDisplayName(tour.slug, tour.title),
+            href: `/tours/${tour.slug}`,
+          }));
         if (mounted && mapped.length > 0) setLinks(mapped);
       } catch (err) {
         if (err?.name !== 'AbortError') {

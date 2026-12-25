@@ -7,6 +7,7 @@ import { useSiteSettings } from '@/store/settingsStore';
 import useBookingsStore from '@/store/bookingsStore';
 import { displayIndianPhone, telHref } from '@/lib/phone';
 import { getStoredGclid } from '@/shared/lib/gclid';
+import { indiaDate } from '@/shared/lib/date';
 
 const TOUR_PACKAGES_MAP: Record<string, string[]> = {
   'Mumbai Darshan': [
@@ -98,7 +99,7 @@ export default function BookingContactForm({
   const submittingRef = useRef(false);
 
   useEffect(() => {
-    setMinTravelDate(new Date().toISOString().slice(0, 10));
+    setMinTravelDate(indiaDate());
   }, []);
 
   useEffect(() => {
@@ -170,8 +171,8 @@ export default function BookingContactForm({
       tourName: formData.destination,
       vehicle: 'Tour Vehicle',
       carType: 'Tour Vehicle',
-      date: formData.travelDate || new Date().toISOString().slice(0, 10),
-      travelDate: formData.travelDate || new Date().toISOString().slice(0, 10),
+      date: formData.travelDate || indiaDate(),
+      travelDate: formData.travelDate || indiaDate(),
       pickup_address: 'Customer Doorstep',
       passengers: '4',
       type: 'Inquiry',
@@ -201,7 +202,7 @@ export default function BookingContactForm({
           contact: cleanPhone,
           phone: cleanPhone,
           tourName: `${formData.destination} - ${formData.packageName}`,
-          travelDate: formData.travelDate || new Date().toISOString().slice(0, 10),
+          travelDate: formData.travelDate || indiaDate(),
           carType: 'Tour Vehicle',
           pickupLocation: 'Customer Doorstep',
           type: 'Enquiry',

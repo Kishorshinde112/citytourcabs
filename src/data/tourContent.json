@@ -1,0 +1,1050 @@
+{
+  "mumbai-darshan": {
+    "title": "Mumbai Darshan Cab Booking – Private Sightseeing Tour",
+    "subtitle": "Book a private Mumbai Darshan cab from ₹2,300 with doorstep pickup, AC cars and experienced local drivers.",
+    "description": "Explore Mumbai with City Tour Cabs' private Mumbai Darshan cab packages starting from ₹2,300 per car. Choose from 8-hour, 10-hour and 12-hour sightseeing tours with convenient doorstep pickup and drop-off. Visit popular attractions including the Gateway of India, Marine Drive, Siddhivinayak Temple, Haji Ali Dargah and Juhu Beach based on your selected itinerary.\n\nChoose from WagonR, Sedan, Ertiga, Kia Carens and Innova Crysta for a comfortable trip with family or friends. Our experienced local drivers help you explore Mumbai at your own pace. Compare Mumbai Darshan cab package prices and book your private sightseeing taxi directly with City Tour Cabs.",
+    "startingPrice": "₹2,300",
+    "heroImage": "https://res.cloudinary.com/o0mbamog/image/upload/v1792352016/citytourcabs/assets/tours/bd08021da8c244de8eafa9a4f86c4e2a30099151_yk3fsq4Dd4.jpg",
+    "attractionTitle": "Tour Highlights & Sightseeing Points",
+    "rateColumns": [
+      {
+        "colName": "8 Hrs / 80 Kms"
+      },
+      {
+        "colName": "10 Hrs / 100 Kms"
+      },
+      {
+        "colName": "12 Hrs / 120 Kms"
+      },
+      {
+        "colName": "Extra Kms / Extra Hrs"
+      }
+    ],
+    "rates": [
+      {
+        "vehicle": "WagonR",
+        "h8": "₹2300",
+        "h10": "₹2800",
+        "h12": "₹3400",
+        "extra": "₹12/km | ₹120/hr"
+      },
+      {
+        "vehicle": "Sedan",
+        "h8": "₹2500",
+        "h10": "₹3200",
+        "h12": "₹3800",
+        "extra": "₹14/km | ₹140/hr"
+      },
+      {
+        "vehicle": "Ertiga",
+        "h8": "₹3200",
+        "h10": "₹3800",
+        "h12": "₹4400",
+        "extra": "₹16/km | ₹160/hr"
+      },
+      {
+        "vehicle": "Kia Carens",
+        "h8": "₹3500",
+        "h10": "₹4200",
+        "h12": "₹4800",
+        "extra": "₹18/km | ₹180/hr"
+      },
+      {
+        "vehicle": "Crysta",
+        "h8": "₹3800",
+        "h10": "₹4500",
+        "h12": "₹5200",
+        "extra": "₹20/km | ₹200/hr"
+      }
+    ],
+    "attractions": [
+      {
+        "emoji": "🏛️",
+        "name": "Gateway of India",
+        "desc": "Historic 20th-century monument overlooking the Arabian Sea"
+      },
+      {
+        "emoji": "🏨",
+        "name": "Taj Mahal Palace Hotel",
+        "desc": "Legendary luxury hotel with iconic heritage architecture"
+      },
+      {
+        "emoji": "🌊",
+        "name": "Marine Drive",
+        "desc": "Queen's Necklace promenade with stunning seaside views"
+      },
+      {
+        "emoji": "🏖️",
+        "name": "Girgaon Chowpatty Viewing Deck",
+        "desc": "Famous beach known for Mumbai street food and scenic sunset"
+      },
+      {
+        "emoji": "👟",
+        "name": "Kamla Nehru Park",
+        "desc": "Lush park on Malabar Hill with the Old Woman's Shoe"
+      },
+      {
+        "emoji": "🌺",
+        "name": "Hanging Gardens",
+        "desc": "Terraced gardens perched at the top of Malabar Hill"
+      },
+      {
+        "emoji": "🌳",
+        "name": "Malabar Hill Elevated Nature Trail",
+        "desc": "485m treetop wooden walkway behind Kamala Nehru Park with panoramic Marine Drive views"
+      },
+      {
+        "emoji": "🛣️",
+        "name": "Mumbai Coastal Road & Promenade",
+        "desc": "Fast, scenic sea corridor connecting Marine Drive directly to Worli and Bandra-Worli Sea Link"
+      },
+      {
+        "emoji": "🏛️",
+        "name": "Chhatrapati Shivaji Maharaj Museum",
+        "desc": "Premier art and history museum in Mumbai"
+      },
+      {
+        "emoji": "⛲",
+        "name": "Flora Fountain",
+        "desc": "Historic architectural landmark at Hutatma Chowk"
+      },
+      {
+        "emoji": "🗿",
+        "name": "Elephanta Caves",
+        "desc": "Ancient rock-cut cave temples on Elephanta Island"
+      },
+      {
+        "emoji": "🕌",
+        "name": "Haji Ali Dargah",
+        "desc": "Iconic mosque and tomb situated on an islet in Worli Bay"
+      },
+      {
+        "emoji": "🛕",
+        "name": "Mahalaxmi Temple",
+        "desc": "Celebrated Hindu temple dedicated to Goddess Lakshmi"
+      },
+      {
+        "emoji": "🏇",
+        "name": "Mahalaxmi Racecourse",
+        "desc": "Historic horse-racing track spanning 225 acres"
+      },
+      {
+        "emoji": "🚉",
+        "name": "Chhatrapati Shivaji Maharaj Terminus",
+        "desc": "UNESCO World Heritage railway terminus"
+      },
+      {
+        "emoji": "🛍️",
+        "name": "Colaba Causeway",
+        "desc": "Vibrant street shopping hub with cafes and boutiques"
+      },
+      {
+        "emoji": "🌊",
+        "name": "Worli Sea Face",
+        "desc": "Picturesque coastal promenade with waves crashing on rocks"
+      },
+      {
+        "emoji": "🔭",
+        "name": "Nehru Science Centre & Planetarium",
+        "desc": "Interactive hands-on science galleries and iconic astronomical shows"
+      },
+      {
+        "emoji": "🛕",
+        "name": "Siddhivinayak Temple",
+        "desc": "Renowned temple dedicated to Lord Shri Ganesha"
+      },
+      {
+        "emoji": "🌉",
+        "name": "Bandra-Worli Sea Link",
+        "desc": "Modern 8-lane cable-stayed bridge spanning Mahim Bay"
+      },
+      {
+        "emoji": "🌊",
+        "name": "Bandra Bandstand",
+        "desc": "Celebrity residences and scenic rocky shoreline walk"
+      },
+      {
+        "emoji": "⛪",
+        "name": "Mount Mary Basilica",
+        "desc": "Centuries-old Roman Catholic basilica in Bandra"
+      },
+      {
+        "emoji": "🏖️",
+        "name": "Juhu Beach",
+        "desc": "Sprawling sandy beach famous for sunsets and Mumbai snacks"
+      },
+      {
+        "emoji": "🛕",
+        "name": "ISKCON Temple, Juhu",
+        "desc": "Grand spiritual complex dedicated to Lord Krishna"
+      }
+    ],
+    "rules": [
+      {
+        "text": "Toll charges, parking fees and sightseeing entry tickets are not included in the Mumbai Darshan cab package price."
+      },
+      {
+        "text": "Enjoy flexible pickup timings and convenient doorstep pickup across Mumbai."
+      },
+      {
+        "text": "Customise your Mumbai Darshan itinerary by adding or skipping sightseeing attractions of your choice."
+      },
+      {
+        "text": "Explore each sightseeing attraction at your own pace within your selected package duration."
+      },
+      {
+        "text": "A cancellation fee of ₹500/- applies if the booking is cancelled after the driver arrives."
+      },
+      {
+        "text": "A night allowance of ₹500/- applies after 11 PM for Tempo Traveller bookings only."
+      },
+      {
+        "text": "All bookings are charged for the full package duration"
+      },
+      {
+        "text": "Time and kilometres are calculated from your pickup point to pickup point"
+      },
+      {
+        "text": "Extra hours and kilometres are charged according to the selected vehicle's published rate card."
+      }
+    ],
+    "tempoTraveller13Rate": "Rs.8500/-",
+    "tempoTraveller17Rate": "Rs.9500/-",
+    "coverageDetails": "In 8hrs 80kms package 8-10 places can be covered\nIn 10hrs 100kms package 10-12 places can be covered\nIn 12hrs 120kms package 14+ places can be covered"
+  },
+  "lonavala-trip": {
+    "title": "Lonavala Trip",
+    "subtitle": "Weekend Gateway to the Sahyadri Hills",
+    "description": "Lonavala is a charming hill station nestled in the Western Ghats, just 83 km from Mumbai. Famous for its misty valleys, scenic viewpoints, ancient caves, and the sweetest chikki.",
+    "startingPrice": "₹4,500",
+    "heroImage": "https://res.cloudinary.com/o0mbamog/image/upload/v1792352375/citytourcabs/assets/tours/panvel_upscaled_image_2_HOyyQs2JHJ.webp",
+    "attractionTitle": "Top Attractions in Lonavala & Khandala",
+    "rateColumns": [
+      {
+        "colName": "Same-Day Return (300 Kms)"
+      },
+      {
+        "colName": "2 Days, 1 Night (500 Kms)"
+      }
+    ],
+    "rates": [
+      {
+        "vehicle": "Sedan",
+        "col1": "₹4500",
+        "col2": "₹7600"
+      },
+      {
+        "vehicle": "Ertiga",
+        "col1": "₹5200",
+        "col2": "₹8800"
+      },
+      {
+        "vehicle": "Kia Carens",
+        "col1": "₹5800",
+        "col2": "₹9800"
+      },
+      {
+        "vehicle": "Crysta",
+        "col1": "₹6400",
+        "col2": "₹10800"
+      }
+    ],
+    "attractions": [
+      {
+        "emoji": "🌊",
+        "name": "Bhushi Dam",
+        "desc": "Cascading waterfalls over stepped stone embankments."
+      },
+      {
+        "emoji": "⛰️",
+        "name": "Tiger Point",
+        "desc": "Stunning cliffside views, perfect for sunrise/sunset."
+      },
+      {
+        "emoji": "🏛️",
+        "name": "Karla Caves",
+        "desc": "Ancient Buddhist rock-cut caves."
+      },
+      {
+        "emoji": "💧",
+        "name": "Lonavala Lake",
+        "desc": "A serene and peaceful getaway surrounded by natural scenery."
+      },
+      {
+        "emoji": "🛍️",
+        "name": " Lonavala Market ",
+        "desc": "Buy famous Chikki & local delicacies."
+      },
+      {
+        "emoji": "🌳",
+        "name": "Ryewood Park",
+        "desc": "A lush green garden for relaxation."
+      },
+      {
+        "emoji": "⛰️",
+        "name": "Khandala",
+        "desc": "Another beautiful hill station nearby."
+      },
+      {
+        "emoji": "👁️",
+        "name": " Lion's Point",
+        "desc": "One of the best viewpoints in Lonavala."
+      },
+      {
+        "emoji": "🏤",
+        "name": " Celebrity Wax Museum ",
+        "desc": "First Wax Museum in India."
+      },
+      {
+        "emoji": "🙏",
+        "name": " Shree Narayani Dham Temple ",
+        "desc": "Spiritual Retreat for Tourist."
+      }
+    ],
+    "rules": [
+      {
+        "text": "Toll parking and entry tickets are not included in the car hire charges"
+      },
+      {
+        "text": "Remaining time and kms cannot be used to cover local places in Mumbai"
+      },
+      {
+        "text": "Trip structure: Pickup → Lonavala Sightseeing → Drop"
+      },
+      {
+        "text": "City Tour Cabs offers doorstep pickup across Mumbai at no extra charge"
+      },
+      {
+        "text": "You can add or skip places of your choice"
+      }
+    ]
+  },
+  "alibaug-sightseeing": {
+    "title": "Alibaug Sightseeing",
+    "subtitle": "Coastal Charm — Beaches, Sea Forts & Seafood",
+    "description": "Alibaug is a coastal paradise just 95 km from Mumbai, famous for sandy beaches, historic Kolaba Fort, water sports, and delicious Konkani seafood.",
+    "startingPrice": "₹4,500",
+    "heroImage": "https://res.cloudinary.com/o0mbamog/image/upload/v1792351954/citytourcabs/assets/tours/alibag_rt4bWntlkB.webp",
+    "attractionTitle": "Must-Visit Places in Alibaug",
+    "rateColumns": [
+      {
+        "colName": "Same-Day Return (300 Kms)"
+      },
+      {
+        "colName": "2 Days, 1 Night (500 Kms)"
+      }
+    ],
+    "rates": [
+      {
+        "vehicle": "Sedan",
+        "col1": "₹4500",
+        "col2": "₹7600"
+      },
+      {
+        "vehicle": "Ertiga",
+        "col1": "₹5200",
+        "col2": "₹8800"
+      },
+      {
+        "vehicle": "Kia Carens",
+        "col1": "₹5800",
+        "col2": "₹9800"
+      },
+      {
+        "vehicle": "Crysta",
+        "col1": "₹6400",
+        "col2": "₹10800"
+      }
+    ],
+    "attractions": [
+      {
+        "emoji": "🏖️",
+        "name": "Alibaug Beach",
+        "desc": "Clean and serene beach perfect for relaxation"
+      },
+      {
+        "emoji": "🏖️",
+        "name": "Varsoli Beach",
+        "desc": "Serene white sand beach lined with casuarina trees"
+      },
+      {
+        "emoji": "🏰",
+        "name": "Kolaba Fort",
+        "desc": "Historic sea fort accessible during low tide"
+      },
+      {
+        "emoji": "🏖️",
+        "name": "Kihim Beach",
+        "desc": "Scenic coastal beach lined with palm and casuarina trees"
+      },
+      {
+        "emoji": "🏖️",
+        "name": "Nagaon Beach",
+        "desc": "Popular for jet ski, banana rides, and water sports"
+      },
+      {
+        "emoji": "🛕",
+        "name": "Kanakeshwar Temple",
+        "desc": "Ancient hilltop Shiva temple with panoramic views"
+      },
+      {
+        "emoji": "🌿",
+        "name": "Phansad Wildlife Sanctuary",
+        "desc": "Coastal woodland wildlife sanctuary near Alibaug"
+      },
+      {
+        "emoji": "🏖️",
+        "name": "Akshi Beach",
+        "desc": "Peaceful, uncrowded sandy beach near Alibaug"
+      },
+      {
+        "emoji": "🛕",
+        "name": "Vikram Vinayak Temple",
+        "desc": "Marble Ganesha temple (Birla Temple) near Alibaug"
+      },
+      {
+        "emoji": "🏰",
+        "name": "Murud-Janjira Fort",
+        "desc": "50 km from Alibaug — Extra charges might be applicable"
+      }
+    ],
+    "rules": [
+      {
+        "text": "Route limit: Package covers Alibaug sightseeing only. Usage for local Mumbai travel is not included."
+      },
+      {
+        "text": "Tolls, parking fees, and monument entry tickets are to be paid by the customer."
+      },
+      {
+        "text": "Package timing and kilometres are calculated from the pickup point (no garage-to-garage charges)."
+      },
+      {
+        "text": "A ₹500 cancellation fee applies if the booking is cancelled after the driver has arrived at the pickup location."
+      },
+      {
+        "text": "Doorstep pickup, and you can take your own time at each spot."
+      }
+    ]
+  },
+  "mahabaleshwar-sightseeing": {
+    "title": "Mahabaleshwar Sightseeing",
+    "subtitle": "Queen of Hill Stations — Scenic Beauty & Cool Breeze",
+    "description": "Mahabaleshwar is Maharashtra's premier hill station located at 1,372 metres. Blessed with strawberry farms, colonial viewpoints, and ancient temples.",
+    "startingPrice": "₹9,000",
+    "heroImage": "https://res.cloudinary.com/o0mbamog/image/upload/v1792352318/citytourcabs/assets/tours/mhabaleshwar_9KMZyI1jrD.webp",
+    "attractionTitle": "Top Attractions in Mahabaleshwar & Panchgani",
+    "rateColumns": [
+      {
+        "colName": "2 Days, 1 Night (600 Kms)"
+      },
+      {
+        "colName": "3 Days, 2 Nights (900 Kms)"
+      },
+      {
+        "colName": "Extra Km (If Any)"
+      }
+    ],
+    "rates": [
+      {
+        "vehicle": "Sedan",
+        "col1": "₹9,000",
+        "col2": "₹13,500",
+        "extra": "₹14/km"
+      },
+      {
+        "vehicle": "Ertiga",
+        "col1": "₹10,400",
+        "col2": "₹15,600",
+        "extra": "₹16/km"
+      },
+      {
+        "vehicle": "Kia Carens",
+        "col1": "₹11,600",
+        "col2": "₹17,400",
+        "extra": "₹18/km"
+      },
+      {
+        "vehicle": "Crysta",
+        "col1": "₹12,800",
+        "col2": "₹19,200",
+        "extra": "₹20/km"
+      }
+    ],
+    "attractions": [
+      {
+        "emoji": "🌅",
+        "name": "Wilson Point (Sunrise Point)",
+        "desc": "Highest point in Mahabaleshwar with panoramic sunrise views"
+      },
+      {
+        "emoji": "🏔️",
+        "name": "Elphinstone Point",
+        "desc": "Viewpoint with spectacular valley views"
+      },
+      {
+        "emoji": "🏞️",
+        "name": "Kate's Point",
+        "desc": "Breathtaking views and serene atmosphere"
+      },
+      {
+        "emoji": "🌄",
+        "name": "Connaught Peak",
+        "desc": "Second highest peak of Mahabaleshwar"
+      },
+      {
+        "emoji": "🌊",
+        "name": "Venna Lake",
+        "desc": "Peaceful lake popular for boating"
+      },
+      {
+        "emoji": "💧",
+        "name": "Dhobi Waterfall",
+        "desc": "Beautiful waterfall, best during monsoon"
+      },
+      {
+        "emoji": "🛕",
+        "name": "Panchganga Temple",
+        "desc": "Ancient temple in Old Mahabaleshwar"
+      },
+      {
+        "emoji": "🏰",
+        "name": "Pratapgad Fort",
+        "desc": "Historic Maratha hill fort with panoramic views"
+      },
+      {
+        "emoji": "🍓",
+        "name": "Mapro Garden",
+        "desc": "Famous for strawberry treats and fruit products"
+      },
+      {
+        "emoji": "🍓",
+        "name": "Strawberry Farms",
+        "desc": "Fresh strawberries straight from the farm"
+      }
+    ],
+    "rules": [
+      {
+        "text": "Route limit: Package covers the Mahabaleshwar tour only. Usage for local Mumbai travel is not included."
+      },
+      {
+        "text": "Tolls, parking fees, and monument entry tickets are to be paid by the customer."
+      },
+      {
+        "text": "Package timing and kilometres are calculated from the pickup point (no garage-to-garage charges)."
+      },
+      {
+        "text": "A ₹500 cancellation fee applies if the booking is cancelled after the driver has arrived at the pickup location."
+      },
+      {
+        "text": "Driver stay and driver food are included in the package."
+      },
+      {
+        "text": "Doorstep pickup, and you can take your own time at each spot."
+      }
+    ]
+  },
+  "matheran-sightseeing": {
+    "title": "Matheran Sightseeing",
+    "subtitle": "India's Only No-Vehicle Hill Station",
+    "description": "Matheran is Asia's only automobile-free hill station. Drop-off at Dasturi Naka where you continue on foot, horseback, or toy train.",
+    "startingPrice": "₹3,800",
+    "heroImage": "https://res.cloudinary.com/o0mbamog/image/upload/v1792352290/citytourcabs/assets/tours/matheran_82596VAAMO.webp",
+    "attractionTitle": "Top Points in Matheran",
+    "rateColumns": [
+      {
+        "colName": "Same-Day Return (250 Kms)"
+      },
+      {
+        "colName": "2 Days, 1 Night (500 Kms)"
+      }
+    ],
+    "rates": [
+      {
+        "vehicle": "Sedan",
+        "col1": "₹3800",
+        "col2": "₹7600"
+      },
+      {
+        "vehicle": "Ertiga",
+        "col1": "₹4400",
+        "col2": "₹8800"
+      },
+      {
+        "vehicle": "Kia Carens",
+        "col1": "₹4900",
+        "col2": "₹9800"
+      },
+      {
+        "vehicle": "Crysta",
+        "col1": "₹5400",
+        "col2": "₹10800"
+      }
+    ],
+    "attractions": [
+      {
+        "emoji": "🌅",
+        "name": "Panorama Point",
+        "desc": "Spectacular 360-degree viewpoint overlooking the Sahyadris."
+      },
+      {
+        "emoji": "🌊",
+        "name": "Charlotte Lake",
+        "desc": "Tranquil freshwater lake and main source of drinking water."
+      },
+      {
+        "emoji": "🦅",
+        "name": "Louisa Point",
+        "desc": "Breathtaking views of Prabal Fort and deep gorges."
+      }
+    ],
+    "rules": [
+      {
+        "text": "Drop-off at Dasturi Naka as vehicles are banned inside Matheran"
+      },
+      {
+        "text": "Toll and parking extra"
+      },
+      {
+        "text": "Doorstep pickup and return in Mumbai"
+      }
+    ]
+  },
+  "shirdi-tour": {
+    "title": "Shirdi Tour",
+    "subtitle": "Spiritual Journey to Sai Baba's Abode",
+    "description": "Shirdi is one of India's most revered pilgrimage destinations. Experience peaceful Samruddhi Mahamarg highway drive with experienced drivers.",
+    "startingPrice": "₹8,000",
+    "heroImage": "https://res.cloudinary.com/o0mbamog/image/upload/v1792352386/citytourcabs/assets/tours/shirdi-tour.jpg",
+    "attractionTitle": "Pilgrimage Stops",
+    "rateColumns": [
+      {
+        "colName": "Same-Day Return (550 Kms)"
+      },
+      {
+        "colName": "2 Days, 1 Night (600 Kms)"
+      }
+    ],
+    "rates": [
+      {
+        "vehicle": "Sedan",
+        "col1": "₹8000",
+        "col2": "₹9000"
+      },
+      {
+        "vehicle": "Ertiga",
+        "col1": "₹9200",
+        "col2": "₹10400"
+      },
+      {
+        "vehicle": "Kia Carens",
+        "col1": "₹10300",
+        "col2": "₹11600"
+      },
+      {
+        "vehicle": "Crysta",
+        "col1": "₹11400",
+        "col2": "₹12800"
+      }
+    ],
+    "attractions": [
+      {
+        "emoji": "🕉️",
+        "name": "Shirdi Sai Baba Samadhi Mandir",
+        "desc": "Sacred shrine of Shri Sai Baba with daily aarti."
+      },
+      {
+        "emoji": "🙏",
+        "name": "Dwarkamai & Chavadi",
+        "desc": "Historical places associated with Sai Baba's life."
+      },
+      {
+        "emoji": "🛕",
+        "name": "Shani Shingnapur",
+        "desc": "Famous holy village dedicated to Lord Shani Dev."
+      }
+    ],
+    "rules": [
+      {
+        "text": "Tolls and parking payable at actuals"
+      },
+      {
+        "text": "Doorstep pickup at any scheduled hour (early morning departure recommended)"
+      },
+      {
+        "text": "Shani Shingnapur extension available upon request"
+      }
+    ]
+  },
+  "ashtavinayak": {
+    "title": "Ashtavinayak",
+    "subtitle": "Spiritual Trail of the 8 Swayambhu Ganeshas",
+    "description": "Complete divine pilgrimage across all eight swayambhu (self-manifest) Ganesha temples in Maharashtra.",
+    "startingPrice": "₹13,500",
+    "heroImage": "https://res.cloudinary.com/o0mbamog/image/upload/v1792351996/citytourcabs/assets/tours/astavinayak_final_lcm8iZIjgA.jpg",
+    "attractionTitle": "The 8 Sacred Temples",
+    "rateColumns": [
+      {
+        "colName": "3 Days, 2 Nights (900 Kms)"
+      },
+      {
+        "colName": "4 Days, 3 Nights (1000 Kms)"
+      }
+    ],
+    "rates": [
+      {
+        "vehicle": "Sedan",
+        "col1": "₹13500",
+        "col2": "₹15200"
+      },
+      {
+        "vehicle": "Ertiga",
+        "col1": "₹15600",
+        "col2": "₹17600"
+      },
+      {
+        "vehicle": "Kia Carens",
+        "col1": "₹17400",
+        "col2": "₹19600"
+      },
+      {
+        "vehicle": "Crysta",
+        "col1": "₹19200",
+        "col2": "₹21600"
+      }
+    ],
+    "attractions": [
+      {
+        "emoji": "🐘",
+        "name": "Mayureshwar (Morgaon)",
+        "desc": "Starting and ending point of the sacred Ashtavinayak yatra."
+      },
+      {
+        "emoji": "🐘",
+        "name": "Siddhivinayak (Siddhatek)",
+        "desc": "Temple on river Bhima, known for granting siddhi and blessings."
+      },
+      {
+        "emoji": "🐘",
+        "name": "Ballaleshwar (Pali)",
+        "desc": "Dedicated to devotee Ballal; famous wooden bell tower."
+      },
+      {
+        "emoji": "🐘",
+        "name": "Varadavinayak (Mahad)",
+        "desc": "Temple where the holy oil lamp has burned continuously since 1892."
+      },
+      {
+        "emoji": "🐘",
+        "name": "Chintamani (Theur)",
+        "desc": "Believed to calm the mind and remove worries (chinta)."
+      },
+      {
+        "emoji": "🐘",
+        "name": "Girijatmaj (Lenyadri)",
+        "desc": "Carved inside Buddhist cave complex on a hill."
+      },
+      {
+        "emoji": "🐘",
+        "name": "Vighneshwar (Ozar)",
+        "desc": "Remover of obstacles with golden dome."
+      },
+      {
+        "emoji": "🐘",
+        "name": "Mahaganapati (Ranjangaon)",
+        "desc": "Ganesha depicted with 10 trunks and 20 arms."
+      }
+    ],
+    "rules": [
+      {
+        "text": "Toll and parking payable at actuals"
+      },
+      {
+        "text": "Complete 3-day or 4-day circuit covering all 8 temples in traditional order"
+      },
+      {
+        "text": "Doorstep pickup and return in Mumbai"
+      }
+    ]
+  },
+  "3-jyotirlinga-in-maharashtra": {
+    "title": "3 Jyotirlinga in Maharashtra",
+    "subtitle": "Sacred Pilgrimage — Trimbakeshwar, Bhimashankar & Grishneshwar",
+    "description": "Visit 3 of the 12 sacred Jyotirlingas of Lord Shiva located in Maharashtra with private cab and knowledgeable driver.",
+    "startingPrice": "₹13,200",
+    "heroImage": "https://res.cloudinary.com/o0mbamog/image/upload/v1792352126/citytourcabs/assets/tours/jtyotirling_qDvKgpsz20.jpg",
+    "attractionTitle": "Holy Jyotirlinga Stops",
+    "rateColumns": [
+      {
+        "colName": "2 Days, 1 Night (900 Kms)"
+      },
+      {
+        "colName": "3 Days, 2 Nights (1000 Kms)"
+      }
+    ],
+    "rates": [
+      {
+        "vehicle": "Sedan",
+        "col1": "₹13200",
+        "col2": "₹14900"
+      },
+      {
+        "vehicle": "Ertiga",
+        "col1": "₹15200",
+        "col2": "₹17200"
+      },
+      {
+        "vehicle": "Kia Carens",
+        "col1": "₹17000",
+        "col2": "₹19200"
+      },
+      {
+        "vehicle": "Crysta",
+        "col1": "₹18800",
+        "col2": "₹21200"
+      }
+    ],
+    "attractions": [
+      {
+        "emoji": "🕉️",
+        "name": "Trimbakeshwar (Nashik)",
+        "desc": "Origin of river Godavari; three-faced linga representing Brahma, Vishnu, Shiva."
+      },
+      {
+        "emoji": "🕉️",
+        "name": "Bhimashankar (Pune Hills)",
+        "desc": "Set inside lush Sahyadri wildlife sanctuary; scenic mountain approach."
+      },
+      {
+        "emoji": "🕉️",
+        "name": "Grishneshwar (Ellora)",
+        "desc": "12th Jyotirlinga located right beside UNESCO Ellora Caves."
+      }
+    ],
+    "rules": [
+      {
+        "text": "Tolls and parking payable at actuals"
+      },
+      {
+        "text": "Doorstep pickup anywhere in Mumbai"
+      },
+      {
+        "text": "VIP darshan pass assistance provided where available"
+      }
+    ]
+  },
+  "igatpuri-tour": {
+    "title": "Igatpuri Tour",
+    "subtitle": "Hills, Waterfalls, Dams & Vipassana",
+    "description": "Igatpuri is a scenic hill town in the Western Ghats known for misty ghats, Ashoka waterfall, and calm Vipassana meditation academy.",
+    "startingPrice": "₹5,200",
+    "heroImage": "https://res.cloudinary.com/o0mbamog/image/upload/v1792352096/citytourcabs/assets/tours/igatpuri_final_7NAxDp2jVq.jpg",
+    "attractionTitle": "Top Attractions in Igatpuri",
+    "rateColumns": [
+      {
+        "colName": "Same-Day Return (350 Kms)"
+      },
+      {
+        "colName": "2 Days, 1 Night (600 Kms)"
+      }
+    ],
+    "rates": [
+      {
+        "vehicle": "Sedan",
+        "col1": "₹5200",
+        "col2": "₹9000"
+      },
+      {
+        "vehicle": "Ertiga",
+        "col1": "₹6000",
+        "col2": "₹10400"
+      },
+      {
+        "vehicle": "Kia Carens",
+        "col1": "₹6700",
+        "col2": "₹11600"
+      },
+      {
+        "vehicle": "Crysta",
+        "col1": "₹7400",
+        "col2": "₹12800"
+      }
+    ],
+    "attractions": [
+      {
+        "emoji": "🌄",
+        "name": "Kasara Ghat",
+        "desc": "Scenic mountain pass with breathtaking valley views"
+      },
+      {
+        "emoji": "🕉️",
+        "name": "Kapaleshwar Cave",
+        "desc": "Peaceful cave temple dedicated to Lord Shiva"
+      },
+      {
+        "emoji": "🙏",
+        "name": "Ghatandevi Mata Mandir",
+        "desc": "Hill-surrounded temple with valley views"
+      },
+      {
+        "emoji": "🚪",
+        "name": "Myanmar Gate",
+        "desc": "Grand entrance inspired by Burmese architecture"
+      },
+      {
+        "emoji": "💧",
+        "name": "Ashoka Waterfall, Vihigaon",
+        "desc": "Popular waterfall surrounded by greenery"
+      },
+      {
+        "emoji": "🌊",
+        "name": "Bhavali Dam",
+        "desc": "Calm, scenic dam ideal for relaxing and photography"
+      },
+      {
+        "emoji": "🏰",
+        "name": "Tringalwadi Fort",
+        "desc": "Trekking spot with panoramic views from the top"
+      },
+      {
+        "emoji": "⛰️",
+        "name": "Camel Valley",
+        "desc": "Known for dramatic cliffs and seasonal waterfalls"
+      },
+      {
+        "emoji": "🌿",
+        "name": "Bhatsa River Valley",
+        "desc": "Lush green valley with river views"
+      },
+      {
+        "emoji": "🧘",
+        "name": "Vipassana International Academy",
+        "desc": "World-famous meditation centre"
+      }
+    ],
+    "rules": [
+      {
+        "text": "Route limit: Package covers Igatpuri sightseeing only. Usage for local Mumbai travel is not included."
+      },
+      {
+        "text": "Tolls, parking fees, and monument entry tickets are to be paid by the customer."
+      },
+      {
+        "text": "Package timing and kilometres are calculated from the pickup point (no garage-to-garage charges)."
+      },
+      {
+        "text": "A ₹500 cancellation fee applies if the booking is cancelled after the driver has arrived at the pickup location."
+      },
+      {
+        "text": "Driver stay and driver food are included in the package."
+      },
+      {
+        "text": "Doorstep pickup, and you can take your own time at each spot."
+      }
+    ]
+  },
+  "konkan-darshan": {
+    "title": "Konkan Darshan",
+    "subtitle": "Coastal Paradise — Pristine Beaches, Sea Forts & Malvani Cuisine",
+    "description": "Explore the scenic Konkan coast around Ganpatipule and Ratnagiri, with pristine beaches, historic sea forts, coconut groves, and fresh coastal seafood.",
+    "startingPrice": "₹13,500",
+    "heroImage": "https://res.cloudinary.com/o0mbamog/image/upload/v1792352186/citytourcabs/assets/tours/konkan_darshan_HkVaCpJLtu.jpg",
+    "attractionTitle": "Highlights of Konkan Darshan",
+    "rateColumns": [
+      {
+        "colName": "3 Days, 2 Nights (900 Kms)"
+      },
+      {
+        "colName": "4 Days, 3 Nights (1000 Kms)"
+      }
+    ],
+    "rates": [
+      {
+        "vehicle": "Sedan",
+        "col1": "₹13500",
+        "col2": "₹15200"
+      },
+      {
+        "vehicle": "Ertiga",
+        "col1": "₹15600",
+        "col2": "₹17600"
+      },
+      {
+        "vehicle": "Kia Carens",
+        "col1": "₹17400",
+        "col2": "₹19600"
+      },
+      {
+        "vehicle": "Crysta",
+        "col1": "₹19200",
+        "col2": "₹21600"
+      }
+    ],
+    "attractions": [
+      {
+        "emoji": "🏖️",
+        "name": "Velas Beach",
+        "desc": "Peaceful beach famous for turtle conservation"
+      },
+      {
+        "emoji": "🏰",
+        "name": "Jaigad Fort",
+        "desc": "Historic fort overlooking the Arabian Sea"
+      },
+      {
+        "emoji": "🛕",
+        "name": "Ganpatipule",
+        "desc": "Famous seaside Ganesha temple and beach"
+      },
+      {
+        "emoji": "🏖️",
+        "name": "Aare Ware Beach",
+        "desc": "Twin beaches known for their scenic drive route"
+      },
+      {
+        "emoji": "🏰",
+        "name": "Ratnadurg Fort",
+        "desc": "Fort surrounded by the sea on three sides"
+      },
+      {
+        "emoji": "🏖️",
+        "name": "Mandavi Beach",
+        "desc": "Ratnagiri town beach, ideal for sunset views"
+      },
+      {
+        "emoji": "🏖️",
+        "name": "Bhatye Beach",
+        "desc": "Long, less crowded beach for peaceful strolls"
+      },
+      {
+        "emoji": "🏛️",
+        "name": "Thibaw Palace Garden",
+        "desc": "Palace where the exiled Burmese king lived"
+      },
+      {
+        "emoji": "🐟",
+        "name": "Ratnagiri Marine Fish Museum",
+        "desc": "Small museum showcasing marine life"
+      }
+    ],
+    "rules": [
+      {
+        "text": "Route limit: Package covers the Konkan tour only. Usage for local Mumbai travel is not included."
+      },
+      {
+        "text": "Tolls, parking fees, and monument entry tickets are to be paid by the customer."
+      },
+      {
+        "text": "Package timing and kilometres are calculated from the pickup point (no garage-to-garage charges)."
+      },
+      {
+        "text": "A ₹500 cancellation fee applies if the booking is cancelled after the driver has arrived at the pickup location."
+      },
+      {
+        "text": "Driver stay and driver food are included in the package."
+      },
+      {
+        "text": "Doorstep pickup, and you can take your own time at each spot."
+      }
+    ]
+  }
+}

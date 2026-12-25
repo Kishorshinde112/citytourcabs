@@ -6,6 +6,7 @@ import { X, ChevronDown, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useSiteSettings } from '@/store/settingsStore';
 import useBookingsStore from '@/store/bookingsStore';
 import { getStoredGclid } from '@/shared/lib/gclid';
+import { indiaDate } from '@/shared/lib/date';
 
 const DEFAULT_DESTINATIONS = [
   'Mumbai Darshan',
@@ -75,7 +76,7 @@ const CAR_TYPES = [
 
 const PASSENGER_OPTIONS = ['1', '2', '3', '4', '5', '6', '7', '8+'];
 
-const getTodayString = () => new Date().toISOString().split('T')[0];
+
 
 export interface QuickBookModalProps {
   isOpen: boolean;
@@ -592,7 +593,7 @@ export default function QuickBookModal({
                 name="travelDate"
                 type="date"
                 required
-                min={getTodayString()}
+                min={indiaDate()}
                 value={travelDate}
                 onChange={(e) => setTravelDate(e.target.value)}
                 className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg outline-none focus:border-orange-600 focus:ring-1 focus:ring-orange-600 transition text-slate-900 cursor-pointer"
@@ -609,7 +610,7 @@ export default function QuickBookModal({
                   name="travelDate"
                   type="date"
                   required
-                  min={getTodayString()}
+                  min={indiaDate()}
                   value={travelDate}
                   onChange={(e) => setTravelDate(e.target.value)}
                   className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg outline-none focus:border-orange-600 focus:ring-1 focus:ring-orange-600 transition text-slate-900 cursor-pointer"

@@ -3,7 +3,6 @@ import React from 'react';
 import { Phone, Mail, Clock, MessageCircle } from 'lucide-react';
 import BookingContactForm from '@/modules/bookings/components/BookingContactForm';
 import { createMetadata } from '@/modules/seo/metadata';
-import { TaxiServiceSchema } from '@/modules/seo/jsonld';
 import { SITE_CONFIG } from '@/shared/config/site';
 import { getTourLinks } from '@/modules/tours/queries';
 import { getSiteSettings } from '@/lib/cmsGlobals';
@@ -30,8 +29,6 @@ export default async function ContactPage() {
 
   return (
     <div className="bg-white text-gray-900">
-      <TaxiServiceSchema />
-
       {/* Banner */}
       <section className="bg-gradient-to-r from-blue-950 to-[#0F6EB8] text-white py-16 px-4">
         <div className="container mx-auto max-w-5xl text-center">

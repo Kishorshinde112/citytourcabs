@@ -1,13 +1,15 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { getTourBySlug } from '@/modules/tours/queries';
+import { DEFAULT_RATE_COLUMNS, isExtraRate, MAX_RATE_COLUMNS, priceNumber, readRateCell } from '@/modules/tours/rateColumns';
 import MumbaiDarshanClient from './MumbaiDarshanClient';
 
 export const dynamic = 'force-dynamic';
 
 const DEFAULT_TITLE = 'Mumbai Darshan Tour Packages';
 const DEFAULT_DESCRIPTION =
-  'Book private Mumbai Darshan cab tour with City Tour Cabs. Visit Gateway of India, Marine Drive, Siddhivinayak, Bandra-Worli Sea Link & 20+ iconic spots with expert driver-cum-guides. Fixed tariffs from ₹2,300/-.';
+  'Book private Mumbai Darshan cab tour with City Tour Cabs. Visit Gateway of India, Marine Drive, Siddhivinayak, Bandra-Worli Sea Link & 20+ iconic spots with expert driver-cum-guides.';
 const DEFAULT_CANONICAL = 'https://citytourcabs.in/tours/mumbai-darshan';
 const DEFAULT_OG_IMAGE =
   'https://res.cloudinary.com/o0mbamog/image/upload/v1792352358/citytourcabs/assets/tours/mumbai-darshan.jpg';
@@ -61,6 +63,35 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function MumbaiDarshanDedicatedPage() {
   const tour = await getTourBySlug('mumbai-darshan');
+  if (!tour) notFound();
+
+  // Prices shown to search engines come from the same rate table visitors see.
+  const named = (tour.rateColumns || []).map((c) => c.colName).slice(0, MAX_RATE_COLUMNS);
+  const columnNames = named.length > 0 ? named : DEFAULT_RATE_COLUMNS;
+  const columnCount = columnNames.length;
+  const rates = tour?.rates || [];
+  const attractions = tour?.attractions || [];
+  const prices = [
+    ...rates.flatMap((row) =>
+      columnNames.map((name, i) => {
+        const cell = readRateCell(row, columnCount, i);
+        return isExtraRate(name, cell) ? 0 : priceNumber(cell);
+      })
+    ),
+    priceNumber(tour?.tempoTraveller13Rate),
+    priceNumber(tour?.tempoTraveller17Rate),
+  ].filter(Boolean);
+  const inr = (amount: number) => `₹${amount.toLocaleString('en-IN')}`;
+  const lowPrice = prices.length ? Math.min(...prices) : 0;
+  const highPrice = prices.length ? Math.max(...prices) : 0;
+  const firstPackageIndex = Math.max(0, columnNames.findIndex((name) => !isExtraRate(name)));
+  const firstPackage = columnNames[firstPackageIndex];
+  const vehiclePrices = rates
+    .map((row) => ({ vehicle: row.vehicle, price: priceNumber(readRateCell(row, columnCount, firstPackageIndex)) }))
+    .filter((row) => row.price)
+    .map((row) => `${row.vehicle} ${inr(row.price)}`)
+    .join(', ');
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'TouristTrip',
@@ -71,7 +102,7 @@ export default async function MumbaiDarshanDedicatedPage() {
       '@type': 'LocalBusiness',
       name: 'City Tour Cabs',
       telephone: '+91-7021001921',
-      priceRange: '₹2,300 - ₹9,500',
+      ...(lowPrice ? { priceRange: `${inr(lowPrice)} - ${inr(highPrice)}` } : {}),
       address: {
         '@type': 'PostalAddress',
         addressLocality: 'Mumbai',
@@ -81,26 +112,23 @@ export default async function MumbaiDarshanDedicatedPage() {
     },
     itinerary: {
       '@type': 'ItemList',
-      numberOfItems: 23,
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Gateway of India' },
-        { '@type': 'ListItem', position: 2, name: 'Taj Mahal Palace Hotel' },
-        { '@type': 'ListItem', position: 3, name: 'Marine Drive' },
-        { '@type': 'ListItem', position: 4, name: 'Malabar Hill Elevated Nature Trail' },
-        { '@type': 'ListItem', position: 5, name: 'CSMT Victoria Terminus' },
-        { '@type': 'ListItem', position: 6, name: 'Haji Ali Dargah' },
-        { '@type': 'ListItem', position: 7, name: 'Shree Siddhivinayak Temple' },
-        { '@type': 'ListItem', position: 8, name: 'Bandra-Worli Sea Link & Coastal Road' },
-        { '@type': 'ListItem', position: 9, name: 'Juhu Beach' },
-      ],
+      numberOfItems: attractions.length,
+      itemListElement: attractions.map((spot, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: spot.name,
+      })),
     },
-    offers: {
-      '@type': 'AggregateOffer',
-      priceCurrency: 'INR',
-      lowPrice: '2300',
-      highPrice: '9500',
-      offerCount: '7',
-    },
+    ...(lowPrice
+      ? {
+          offers: {
+            '@type': 'AggregateOffer',
+            priceCurrency: 'INR',
+            lowPrice: String(lowPrice),
+            highPrice: String(highPrice),
+          },
+        }
+      : {}),
   };
 
   const breadcrumbJsonLd = {
@@ -132,14 +160,18 @@ export default async function MumbaiDarshanDedicatedPage() {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     mainEntity: [
-      {
-        '@type': 'Question',
-        name: 'What is the starting cab fare for Mumbai Darshan tour packages?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Private Mumbai Darshan sightseeing cab service starts from ₹2,300 for a WagonR (8 Hours / 80 Kms). Sedans start at ₹2,500, Ertiga MUV at ₹3,200, and Innova Crysta at ₹3,800.',
-        },
-      },
+      ...(vehiclePrices
+        ? [
+            {
+              '@type': 'Question',
+              name: 'What is the starting cab fare for Mumbai Darshan tour packages?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: `Private Mumbai Darshan cab fares for ${firstPackage}: ${vehiclePrices}.`,
+              },
+            },
+          ]
+        : []),
       {
         '@type': 'Question',
         name: 'Are toll and parking charges included in the Mumbai Darshan taxi fare?',
@@ -179,15 +211,15 @@ export default async function MumbaiDarshanDedicatedPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c') }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c') }}
       />
       <MumbaiDarshanClient
         cmsContent={
@@ -195,10 +227,17 @@ export default async function MumbaiDarshanDedicatedPage() {
             ? {
                 title: tour.title,
                 subtitle: tour.tagline,
+                text: tour.text,
+                heroImage: tour.heroImage,
                 description: tour.shortDescription,
                 rules: tour.rules,
                 coverageDetails: tour.coverageDetails,
                 attractionTitle: tour.attractionTitle,
+                attractions: tour.attractions,
+                rateColumns: tour.rateColumns,
+                rates: tour.rates,
+                tempoTraveller13Rate: tour.tempoTraveller13Rate,
+                tempoTraveller17Rate: tour.tempoTraveller17Rate,
               }
             : undefined
         }

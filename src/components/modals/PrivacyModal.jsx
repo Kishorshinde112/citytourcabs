@@ -64,7 +64,7 @@ export default function PrivacyModal({ isOpen, onClose }) {
 
           <div>
             <h3 className="font-bold text-slate-900">4. Cancellation &amp; Refund Policy</h3>
-            <p>Local &amp; city tour bookings can be cancelled or rescheduled up to 6 hours prior without fee. Outstation bookings cancelled less than 12 hours prior to departure attract a nominal ₹500 token charge.</p>
+            <p>Cancellation is free if informed at least 12 hours prior to scheduled pickup. A ₹500 cancellation fee applies if the booking is cancelled after the driver has arrived at the pickup location.</p>
           </div>
 
           <div>

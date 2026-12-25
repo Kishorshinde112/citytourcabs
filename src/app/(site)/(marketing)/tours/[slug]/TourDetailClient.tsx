@@ -6,11 +6,13 @@ import './tour-detail.css';
 import { useBooking } from '@/components/booking/BookingContext';
 import { useSiteSettings } from '@/store/settingsStore';
 import { displayIndianPhone, telHref } from '@/shared/lib/phone';
+import { fieldProps } from '@/lib/editable';
 import { ArrowRight, Phone } from 'lucide-react';
 
 export default function TourDetailClient({ slug, data }: { slug: string; data: any }) {
   const { phone } = useSiteSettings();
   const { openBooking } = useBooking();
+  const edit = (field: string, hint?: string) => fieldProps(data.editable, field, { hint });
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -42,10 +44,10 @@ export default function TourDetailClient({ slug, data }: { slug: string; data: a
           />
           <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
             <div className="text-center text-white px-4 max-w-4xl">
-              <h1 className="text-3xl md:text-5xl font-bold font-display mb-3 text-white">
-                {data.title}
+              <h1 {...edit('text.heading')} className="text-3xl md:text-5xl font-bold font-display mb-3 text-white">
+                {data.text.heading}
               </h1>
-              <p className="text-base md:text-xl max-w-2xl mx-auto text-gray-100 font-sans mb-6">
+              <p {...edit('subtitle', 'Line under the heading')} className="text-base md:text-xl max-w-2xl mx-auto text-gray-100 font-sans mb-6">
                 {data.subtitle}
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3">
@@ -81,29 +83,43 @@ export default function TourDetailClient({ slug, data }: { slug: string; data: a
           <div className="tour-flex-layout mb-16">
             {/* Left Column */}
             <div className="tour-flex-left">
+              {data.introHtml && (
+                <div
+                  className="tour-content"
+                  dangerouslySetInnerHTML={{ __html: data.introHtml }}
+                />
+              )}
+
+              {/* Rate Card Table */}
+              {data.rightHtml && (
+                <div
+                  id="rate-card"
+                  className="my-6 scroll-mt-24 bg-white rounded-lg shadow-lg p-6 border border-gray-200"
+                >
+                  <h2 {...edit('text.rateHeading')} className="mb-4 text-[18px] font-bold font-display text-gray-900">{data.text.rateHeading}</h2>
+                  <div
+                    className="rate-table-html"
+                    dangerouslySetInnerHTML={{ __html: data.rightHtml }}
+                  />
+                </div>
+              )}
+
               <div
                 className="tour-content"
-                dangerouslySetInnerHTML={{ __html: data.leftHtml || '' }}
+                dangerouslySetInnerHTML={{
+                  __html: data.bodyHtml,
+                }}
               />
             </div>
 
             {/* Right Column */}
-            <div className="tour-flex-right" id="rate-card">
-              <div className="sticky top-24 space-y-6 scroll-mt-24">
-                {/* Rate Card Table */}
-                <div className="bg-white rounded-lg shadow-lg p-6 border border-gray-200">
-                  <h2 className="mb-4 text-[18px] font-bold font-display text-gray-900">Rate Card</h2>
-                  <div
-                    className="rate-table-html"
-                    dangerouslySetInnerHTML={{ __html: data.rightHtml || '' }}
-                  />
-                </div>
-
+            <div className="tour-flex-right">
+              <div className="sticky top-24 space-y-6">
                 {/* Quick Booking Card */}
                 <div className="bg-orange-50 rounded-lg p-6 border-2 border-orange-200">
-                  <h2 className="mb-4 text-[18px] font-bold font-display text-orange-700">Quick Booking</h2>
-                  <p className="text-sm text-gray-700 mb-4">
-                    Get instant confirmation for your {data.title}
+                  <h2 {...edit('text.bookingHeading')} className="mb-4 text-[18px] font-bold font-display text-orange-700">{data.text.bookingHeading}</h2>
+                  <p {...edit('text.bookingText')} className="text-sm text-gray-700 mb-4">
+                    {data.text.bookingText}
                   </p>
                   <button
                     type="button"

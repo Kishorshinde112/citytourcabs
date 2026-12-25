@@ -16,7 +16,9 @@ import {
 
 interface ImageUploaderProps {
   value?: string
-  onChange: (url: string) => void
+  onChange: (url: string, mediaId?: number | string) => void
+  /** Hide the web-address option for fields that must point at a media library item. */
+  mediaOnly?: boolean
   label?: string
   aspectRatio?: 'video' | 'square' | 'wide'
   helperText?: string
@@ -35,6 +37,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
   onChange,
   label = 'Banner / Hero Image',
   aspectRatio = 'video',
+  mediaOnly = false,
   helperText = 'JPG, PNG, WebP up to 10MB recommended.',
 }) => {
   const [uploading, setUploading] = useState(false)
@@ -57,9 +60,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
   const fetchMediaLibrary = async () => {
     setLoadingMedia(true)
     try {
-      const token = localStorage.getItem('payload-token') || localStorage.getItem('adminToken')
       const headers: Record<string, string> = {}
-      if (token) headers['Authorization'] = `Bearer ${token}`
 
       const res = await fetch('/api/media?limit=60&sort=-createdAt', {
         headers,
@@ -71,7 +72,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
         // Normalize URLs
         const normalized = docs.map((doc: any) => ({
           ...doc,
-          url: doc.url || (doc.filename ? `/media/${doc.filename}` : ''),
+          url: doc.url || (doc.filename ? `/api/media/file/${encodeURIComponent(doc.filename)}` : ''),
         }))
         setMediaItems(normalized)
       }
@@ -97,9 +98,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
     setUploadSuccess(false)
 
     try {
-      const token = localStorage.getItem('payload-token') || localStorage.getItem('adminToken')
       const headers: Record<string, string> = {}
-      if (token) headers['Authorization'] = `Bearer ${token}`
 
       const formData = new FormData()
       formData.append('file', file)
@@ -120,13 +119,13 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
 
       const data = await res.json()
       const doc = data.doc || {}
-      const finalUrl = doc.url || (doc.filename ? `/media/${doc.filename}` : '')
+      const finalUrl = doc.url || (doc.filename ? `/api/media/file/${encodeURIComponent(doc.filename)}` : '')
 
       if (!finalUrl) {
         throw new Error('No URL returned from media upload')
       }
 
-      onChange(finalUrl)
+      onChange(finalUrl, doc.id)
       setManualUrl(finalUrl)
       setUploadSuccess(true)
       setTimeout(() => setUploadSuccess(false), 3000)
@@ -143,7 +142,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
 
   const handleSelectMediaItem = (item: MediaItem) => {
     if (item.url) {
-      onChange(item.url)
+      onChange(item.url, item.id)
       setManualUrl(item.url)
       setMediaModalOpen(false)
     }
@@ -171,7 +170,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
     aspectRatio === 'square'
       ? 'aspect-square'
       : aspectRatio === 'wide'
-        ? 'aspect-21/9'
+        ? 'aspect-[21/9]'
         : 'aspect-video'
 
   return (
@@ -307,6 +306,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
           <span>Media Library</span>
         </button>
 
+        {!mediaOnly && (
         <button
           type="button"
           onClick={() => setShowUrlInput(!showUrlInput)}
@@ -319,6 +319,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
         >
           <LinkIcon className="w-3.5 h-3.5" />
         </button>
+        )}
       </div>
 
       {/* Optional Direct URL Input */}
@@ -350,7 +351,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
           MEDIA LIBRARY MODAL
       ─────────────────────────────────────────────────────────── */}
       {mediaModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-2xs p-4 animate-fade-in">
+        <div className="ctc-dialog fixed inset-0 flex items-center justify-center bg-slate-950/60 backdrop-blur-2xs p-4 animate-fade-in">
           <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden">
             {/* Header */}
             <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between gap-4">

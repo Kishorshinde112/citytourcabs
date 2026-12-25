@@ -1,7 +1,16 @@
 import type { Metadata } from 'next';
-import AboutClient from './AboutClient';
+import AboutClient, { type AboutPageContent } from './AboutClient';
 import RenderBlocks from '@/blocks/RenderBlocks';
 import { getPageBySlug } from '@/lib/cmsPages';
+import { createMetadata } from '@/modules/seo/metadata';
+import { resolvePageText } from '@/lib/pageText';
+import {
+  ABOUT_HERO,
+  ABOUT_SECTION_KEYS,
+  readAboutSection,
+  usesAboutDesign,
+  welcomeBlocks,
+} from '@/data/aboutSections';
 
 export const revalidate = 300;
 
@@ -9,30 +18,41 @@ export async function generateMetadata(): Promise<Metadata> {
   const page = await getPageBySlug('about');
   const seo = (page as any)?.seo;
 
-  return {
+  const hero = (page?.layout as any[] | undefined)?.find((block) => block.blockType === 'hero');
+
+  return createMetadata({
     title: seo?.title || 'About Us',
     description:
       seo?.description ||
       'City Tour Cabs is your trusted local taxi and sightseeing tour partner in Mumbai. Fast doorstep pickup, certified drivers, and sanitized cabs.',
-    openGraph: {
-      title: seo?.title || 'About Us - City Tour Cabs Mumbai',
-      description:
-        seo?.description ||
-        'Learn about City Tour Cabs: Mumbai’s most trusted cab service for sightseeing, outstation, airport transfers and local rides.',
-      url: 'https://citytourcabs.in/about',
-    },
-    alternates: {
-      canonical: seo?.canonical || 'https://citytourcabs.in/about',
-    },
-  };
+    canonical: seo?.canonical || '/about',
+    image: hero?.image?.url || ABOUT_HERO.image,
+  });
 }
 
 export default async function AboutPage() {
   const page = await getPageBySlug('about');
 
-  if (!page?.layout?.length) {
-    return <AboutClient />;
+  const layout = page?.layout as any[] | undefined;
+
+  if (!usesAboutDesign(layout)) {
+    return <RenderBlocks blocks={layout} />;
   }
 
-  return <RenderBlocks blocks={page.layout} />;
+  const hero = layout?.find((block) => block.blockType === 'hero');
+  const sections = Object.fromEntries(
+    ABOUT_SECTION_KEYS.map((key) => [key, readAboutSection(key, layout)])
+  ) as AboutPageContent['sections'];
+
+  return (
+    <AboutClient
+      hero={{
+        title: hero?.title || ABOUT_HERO.title,
+        subtitle: hero ? hero.subtitle || '' : ABOUT_HERO.subtitle,
+        image: hero?.image?.url || ABOUT_HERO.image,
+      }}
+      introHtml={resolvePageText('about', { layout: welcomeBlocks(layout) })?.html || ''}
+      sections={sections}
+    />
+  );
 }

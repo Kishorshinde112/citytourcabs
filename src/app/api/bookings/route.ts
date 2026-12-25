@@ -1,6 +1,7 @@
 import { NextResponse, after } from 'next/server';
 import { getPayload } from 'payload';
 import { randomUUID } from 'node:crypto';
+import { REST_DELETE, REST_PATCH, REST_POST } from '@payloadcms/next/routes';
 import config from '@/payload.config';
 import { isAuthorizedBookingStaff } from '@/lib/bookingAuth';
 import { validateBooking, BookingValidationError } from '@/lib/bookingValidation.mjs';
@@ -9,6 +10,13 @@ import { notifyBooking } from '@/lib/bookingNotifications';
 import { sanitizeGclid } from '@/shared/lib/gclid';
 
 export const runtime = 'nodejs';
+
+// This file takes over /api/bookings from the CMS, so the admin panel's own list-level requests
+// (add lead, bulk edit, bulk delete) are handed back to it. The CMS applies its access rules.
+const cmsArgs = () => ({ params: Promise.resolve({ slug: ['bookings'] }) });
+export const PATCH = (req: Request) => REST_PATCH(config)(req, cmsArgs());
+export const DELETE = (req: Request) => REST_DELETE(config)(req, cmsArgs());
+
 const failure = (status: number, message: string) => NextResponse.json({ success:false, error:message }, {status});
 
 export async function GET(req: Request) {
@@ -23,6 +31,9 @@ export async function GET(req: Request) {
     const status = (params.get('status') || '').trim();
     const where: any = {};
     if (['Pending','Confirmed','Completed','Cancelled'].includes(status)) where.status = {equals:status};
+    else if (params.get('active') === '1') where.status = {not_equals:'Cancelled'};
+    const date = params.get('date') || '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date)) where.date = {equals:date};
     if (search) where.or = [
       {name:{contains:search}}, {phone:{contains:search}},
       {route:{contains:search}}, {vehicle:{contains:search}},
@@ -40,6 +51,10 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  // The admin form submits multipart data; public forms always send JSON.
+  if (req.headers.get('content-type')?.toLowerCase().startsWith('multipart/form-data')) {
+    return REST_POST(config)(req, cmsArgs());
+  }
   try {
     if (!req.headers.get('content-type')?.toLowerCase().includes('application/json')) {
       return failure(415,'Expected application/json');
@@ -76,7 +91,7 @@ export async function POST(req: Request) {
       }
     });
 
-    return NextResponse.json({success:true,booking, bookingId: booking.id, notificationDelivered:true},{status:201});
+    return NextResponse.json({success:true,booking, bookingId: booking.id},{status:201});
   } catch (err) {
     if (err instanceof BookingValidationError) return failure(400,err.message);
     console.error('[Bookings POST]',err);

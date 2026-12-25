@@ -54,7 +54,8 @@ export async function POST(req: Request) {
       req.headers.get('x-real-ip') ||
       req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
       'unidentified';
-    if (!allowRequest(ip)) {
+    // Separate allowance, so taps on Call or WhatsApp never use up a visitor's booking attempts.
+    if (!allowRequest(`conversion:${ip}`, { limit: 30 })) {
       return NextResponse.json(
         { success: false, message: 'Too many requests' },
         { status: 429 }

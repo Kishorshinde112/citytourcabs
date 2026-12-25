@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import dynamic from 'next/dynamic';
+import React, { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import Hero from '@/blocks/HeroBlock';
 import TourPackages from '@/modules/tours/components/TourGrid';
 import FleetSection from '@/modules/fleet/components/FleetGrid';
@@ -9,10 +9,6 @@ import WhyChooseUs from '@/blocks/WhyChooseUsBlock';
 import Testimonials from '@/blocks/ReviewsBlock';
 import BookingContactForm from '@/modules/bookings/components/BookingContactForm';
 import { useBooking } from '@/components/booking/BookingContext';
-
-const TourModal = dynamic(() => import('@/modules/tours/components/TourModal'), {
-  ssr: false,
-});
 
 export default function HomeClient({
   hasCmsBlocks = false,
@@ -26,34 +22,19 @@ export default function HomeClient({
   initialTestimonials?: any[] | null;
 }) {
   const { openBooking } = useBooking();
-  const [selectedTour, setSelectedTour] = useState<any>(null);
+  const router = useRouter();
 
-  // Deep links such as /?tour=lonavala-trip open the matching tour card/modal lazily.
+  // Old links such as /?tour=lonavala-trip now open that tour's own page.
   useEffect(() => {
-    if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
-    const tourParam = params.get('tour');
-    if (!tourParam) return;
+    const tour = params.get('tour');
+    if (!tour || !/^[a-z0-9-]+$/.test(tour)) return;
 
-    let active = true;
-    import('@/data/toursData')
-      .then(({ TOURS_DATA }) => {
-        if (!active) return;
-        const match = TOURS_DATA.find((t: any) => t.id === tourParam);
-        if (match) {
-          setSelectedTour(match);
-          setTimeout(() => {
-            const el = document.getElementById(`tour-${tourParam}`) || document.getElementById('tours');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-          }, 300);
-        }
-      })
-      .catch(() => {});
-
-    return () => {
-      active = false;
-    };
-  }, []);
+    // Keep gclid, utm_* and the like, so Google's tags can still credit the ad click.
+    params.delete('tour');
+    const query = params.toString();
+    router.replace(`/tours/${tour}${query ? `?${query}` : ''}`);
+  }, [router]);
 
   const initialDestinations = Array.isArray(initialTours)
     ? initialTours.map((t: any) => t.title).filter(Boolean)
@@ -67,7 +48,6 @@ export default function HomeClient({
 
           <TourPackages
             showMumbaiOnly={false}
-            onSelectTour={(tour: any) => setSelectedTour(tour)}
             onOpenBookModal={(data: any) => openBooking(data)}
             initialTours={initialTours}
           />
@@ -83,18 +63,6 @@ export default function HomeClient({
 
           <BookingContactForm initialDestinations={initialDestinations} />
         </>
-      )}
-
-      {selectedTour && (
-        <TourModal
-          tour={selectedTour}
-          onClose={() => setSelectedTour(null)}
-          onBookClick={() => {
-            const current = selectedTour;
-            setSelectedTour(null);
-            openBooking({ dropCity: current.title, tripType: 'Tour Package' });
-          }}
-        />
       )}
     </>
   );

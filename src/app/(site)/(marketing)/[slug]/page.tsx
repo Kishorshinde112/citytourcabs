@@ -59,7 +59,20 @@ export default async function CmsPage({ params }: PageProps) {
   }
 
   if (page.layout?.length) {
-    return <RenderBlocks blocks={page.layout} />;
+    // Hero sections bring their own H1; pages without one use the page title.
+    const hasHero = page.layout.some((block: any) => block.blockType === 'hero');
+    return (
+      <>
+        {!hasHero && (
+          <div className="container mx-auto px-4 pt-14 md:pt-20">
+            <h1 className="mx-auto max-w-4xl text-3xl font-bold font-display text-gray-900 md:text-4xl">
+              {page.title}
+            </h1>
+          </div>
+        )}
+        <RenderBlocks blocks={page.layout} />
+      </>
+    );
   }
 
   return (

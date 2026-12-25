@@ -3,7 +3,7 @@ import { getSiteSettings } from '@/lib/cmsGlobals';
 import { getAllTours } from '@/modules/tours/queries';
 import { getActiveFleet } from '@/modules/fleet/queries';
 import { displayIndianPhone, telHref, whatsappNumber } from '@/lib/phone';
-import tourPagesData from '@/data/tourPagesData.json';
+import { TOUR_CONTENT } from '@/modules/tours/content';
 import { FLEET_DATA } from '@/data/fleetData';
 
 const BASE_URL = (process.env.NEXT_PUBLIC_SITE_URL || SITE_CONFIG.siteUrl).replace(/\/+$/, '');
@@ -78,11 +78,11 @@ export async function buildLlmsTxt(): Promise<string> {
 
   const tours = cmsTours.length > 0
     ? cmsTours
-    : Object.entries(tourPagesData as Record<string, any>).map(([slug, data]) => ({
+    : Object.entries(TOUR_CONTENT).map(([slug, data]) => ({
         slug,
         title: data.title,
         tagline: data.subtitle,
-        startingPrice: data.startingPrice || 'Best Rates',
+        startingPrice: data.startingPrice,
       }));
 
   const fleet = cmsFleet.length > 0

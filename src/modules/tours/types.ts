@@ -1,12 +1,7 @@
-export interface RateTableRow {
-  vehicle: string;
-  h8?: string;
-  h10?: string;
-  h12?: string;
-  extra?: string;
-  extraKm?: string;
-  extraHr?: string;
-}
+import type { TourText } from './pageText';
+import type { RateCellKey } from './rateColumns';
+
+export type RateTableRow = { vehicle: string } & Partial<Record<RateCellKey, string | null>>;
 
 export interface AttractionSpot {
   name: string;
@@ -28,10 +23,15 @@ export interface TourPackage {
   startingPrice?: string;
   rating?: number;
   reviewsCount?: number;
+  rateColumns?: { colName: string }[];
   rates?: RateTableRow[];
+  tempoTraveller13Rate?: string;
+  tempoTraveller17Rate?: string;
   attractions?: AttractionSpot[];
   rules?: string[];
   coverageDetails?: string;
+  /** Page wording around the prices, places and rules. */
+  text?: TourText;
   attractionTitle?: string;
   inclusions?: string[];
   exclusions?: string[];

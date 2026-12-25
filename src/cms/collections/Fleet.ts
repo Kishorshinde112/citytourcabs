@@ -45,14 +45,14 @@ export const Fleet: CollectionConfig = {
           label: 'General',
           fields: [
             { name: 'name', type: 'text', required: true, label: 'Vehicle Name' },
-            { name: 'category', type: 'text', label: 'Category (e.g. Hatchback, Prime Sedan)' },
-            { name: 'tag', type: 'text', label: 'Badge Tag (e.g. Budget Friendly, Most Popular)' },
+            { name: 'category', type: 'text', label: 'Category', admin: { description: 'e.g. Hatchback, Prime Sedan' } },
+            { name: 'tag', type: 'text', label: 'Badge Tag', admin: { description: 'e.g. Budget Friendly, Most Popular' } },
           ],
         },
         {
           label: 'Specifications',
           fields: [
-            { name: 'seats', type: 'text', label: 'Seating (e.g. 4 + 1 Passengers)' },
+            { name: 'seats', type: 'text', label: 'Seating', admin: { description: 'e.g. 4 + 1 Passengers' } },
             { name: 'configuration', type: 'text', label: 'Seat Layout' },
             { name: 'bootSpace', type: 'text', label: 'Boot Space' },
             { name: 'luggage', type: 'text', label: 'Luggage Capacity' },

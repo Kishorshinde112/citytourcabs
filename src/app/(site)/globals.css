@@ -44,3 +44,14 @@
 
 /* Kept as a hook class without content-visibility: auto so section bounding boxes stay exact */
 .lazy-render-scroll {}
+
+/* Admin-written page text */
+.page-text > :last-child { margin-bottom: 0; }
+.page-text p { margin-bottom: 1rem; }
+.page-text h3 { margin: 1.5rem 0 0.5rem; font-size: 1.125rem; font-weight: 600; color: #111827; }
+.page-text > h3:first-child { margin-top: 0; }
+.page-text ul { margin-bottom: 1rem; padding-left: 1.5rem; list-style: disc; }
+.page-text ol { margin-bottom: 1rem; padding-left: 1.5rem; list-style: decimal; }
+.page-text li + li { margin-top: 0.5rem; }
+.page-text a { color: #c2410c; text-decoration: underline; }
+.page-text blockquote { margin-bottom: 1rem; padding-left: 1rem; border-left: 4px solid #fb923c; }

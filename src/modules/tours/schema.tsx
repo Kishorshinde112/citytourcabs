@@ -1,11 +1,12 @@
 import React from 'react';
 import { TourPackage } from './types';
+import { priceNumber } from './rateColumns';
 import { SEO_CONSTANTS } from '@/modules/seo/constants';
 
 export function TourSchema({ tour }: { tour: TourPackage }) {
   if (!tour) return null;
 
-  const lowPrice = tour.startingPrice ? String(tour.startingPrice).replace(/\D/g, '') || '2300' : '2300';
+  const lowPrice = priceNumber(tour.startingPrice);
   const url = `${SEO_CONSTANTS.siteUrl}/tours/${tour.slug || tour.id}`;
 
   const schema: Record<string, any> = {
@@ -46,12 +47,15 @@ export function TourSchema({ tour }: { tour: TourPackage }) {
           },
         }
       : {}),
-    offers: {
-      '@type': 'AggregateOffer',
-      priceCurrency: 'INR',
-      lowPrice,
-      offerCount: '5',
-    },
+    ...(lowPrice
+      ? {
+          offers: {
+            '@type': 'AggregateOffer',
+            priceCurrency: 'INR',
+            lowPrice: String(lowPrice),
+          },
+        }
+      : {}),
   };
 
   return (

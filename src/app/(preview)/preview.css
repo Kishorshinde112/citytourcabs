@@ -1,0 +1,64 @@
+/* Editing marks on the tour page inside the admin */
+[data-field] { outline: 1px dashed #94a3b8; outline-offset: 3px; border-radius: 3px; cursor: text; min-width: 1.5em; }
+[data-field]:hover { outline: 2px solid #facc15; }
+[data-field]:focus { outline: 3px solid #facc15; background: #fff; color: #0f172a !important; }
+[data-field]:empty::before { content: attr(data-hint); color: #64748b; font-weight: 400; }
+[data-field][data-multiline] { white-space: pre-wrap; }
+span[data-field] { display: inline-block; }
+[data-row]:hover { background: #fefce8; }
+
+.ctc-page-btn, .ctc-page-row button { min-height: 38px; padding: 0 14px; border: 1px solid #ca8a04; border-radius: 8px; background: #facc15; color: #0f172a; font: 600 14px/1 sans-serif; cursor: pointer; }
+.ctc-page-btn { margin: 12px 10px 4px 0; }
+.ctc-page-btn--photo { position: absolute; top: 4px; right: 4px; z-index: 30; }
+.ctc-page-row { position: absolute; z-index: 40; display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #0f172a; transform: translateY(-85%); }
+.ctc-page-row button { min-height: 32px; padding: 0 10px; }
+.ctc-page-row button:disabled { opacity: 0.35; cursor: default; }
+
+/* The page is redrawn after each change, so its entrance animations would flicker */
+.ctc-page [style*='opacity'] { opacity: 1 !important; transform: none !important; }
+
+/* The formatted text editor, as in the admin but with the page's own text styles */
+.ctc-text { position: relative; border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; }
+.ctc-text__toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  border-bottom: 1px solid #E2E8F0;
+  border-radius: 8px 8px 0 0;
+  background: #F8FAFC;
+}
+.ctc-text__toolbar select { min-height: 34px; margin-right: 6px; font-weight: 600; }
+.ctc-text__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  color: #334155;
+  cursor: pointer;
+}
+.ctc-text__btn:hover { background: #E2E8F0; }
+.ctc-text__btn[aria-pressed='true'] { background: #0F172A; color: #FFFFFF; }
+.ctc-text__link { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px; border-bottom: 1px solid #E2E8F0; }
+.ctc-text__link input { flex: 1 1 220px; }
+.ctc-text__link p { flex-basis: 100%; margin: 0; font-size: 13px; color: #475569; }
+.ctc-text__link p:empty { display: none; }
+.ctc-text__content { min-height: 260px; padding: 16px 20px; outline: none; }
+.ctc-text__content:focus-visible { outline: 2px solid #1D4ED8; outline-offset: -2px; border-radius: 0 0 8px 8px; }
+.ctc-text__content .ctc-text__nested { list-style: none; }
+.ctc-text__underline { text-decoration: underline; }
+.ctc-text__placeholder { position: absolute; margin: 0; padding: 0 20px; transform: translateY(-244px); color: #64748B; pointer-events: none; }
+.ctc-text__notice { margin: 0; padding: 12px 14px; border: 1px solid #FCD34D; border-radius: 8px; background: #FFFBEB; color: #78350F; font-size: 14px; }
+.ctc-text { border-style: dashed; }
+.ctc-text__toolbar { z-index: 20; font-size: 14px; color: #0f172a; }
+.ctc-text__toolbar select, .ctc-text__link input { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; }
+.ctc-text .ctc-btn { padding: 7px 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; font: 600 14px sans-serif; }
+
+/* Booking forms are shown for their looks only */
+.ctc-page form { pointer-events: none; }

@@ -1,347 +1,168 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useAuth } from '@payloadcms/ui'
 import {
-  LayoutDashboard,
-  FileText,
-  MapPin,
   Car,
-  Image,
-  MessageSquare,
-  HelpCircle,
-  Inbox,
+  ExternalLink,
+  FileText,
   HardDrive,
-  Settings,
-  Users,
-  Compass,
+  HelpCircle,
+  Image,
+  Inbox,
+  LayoutDashboard,
   Layers,
   LogOut,
-  ExternalLink,
+  MapPin,
   Menu,
+  MessageSquare,
+  Navigation,
+  Settings,
+  Shuffle,
+  UserCircle,
+  Users,
   X,
 } from 'lucide-react'
 
 interface NavItem {
   label: string
   href: string
-  icon: React.ComponentType<{ size?: number; className?: string; color?: string }>
+  icon: React.ComponentType<{ size?: number }>
+  badge?: number
 }
 
-interface NavGroup {
-  id: string
-  title: string
-  items: NavItem[]
-}
-
-const navGroups: NavGroup[] = [
-  {
-    id: 'leads',
-    title: 'LEADS & BOOKINGS',
-    items: [
-      {
-        label: 'Form Submissions',
-        href: '/admin/collections/bookings',
-        icon: Inbox,
-      },
-    ],
-  },
-  {
-    id: 'content',
-    title: 'CONTENT MANAGEMENT',
-    items: [
-      {
-        label: 'Tour Packages',
-        href: '/admin/collections/tours',
-        icon: MapPin,
-      },
-      {
-        label: 'Pages',
-        href: '/admin/collections/pages',
-        icon: FileText,
-      },
-      {
-        label: 'Fleet / Cabs',
-        href: '/admin/collections/fleet',
-        icon: Car,
-      },
-      {
-        label: 'Gallery',
-        href: '/admin/collections/gallery',
-        icon: Image,
-      },
-      {
-        label: 'Testimonials',
-        href: '/admin/collections/testimonials',
-        icon: MessageSquare,
-      },
-      {
-        label: 'FAQs',
-        href: '/admin/collections/faqs',
-        icon: HelpCircle,
-      },
-    ],
-  },
-  {
-    id: 'media_settings',
-    title: 'MEDIA & SETTINGS',
-    items: [
-      {
-        label: 'Media Library',
-        href: '/admin/collections/media',
-        icon: HardDrive,
-      },
-      {
-        label: 'Site Settings',
-        href: '/admin/globals/site-settings',
-        icon: Settings,
-      },
-      {
-        label: 'Navigation',
-        href: '/admin/globals/navigation',
-        icon: Compass,
-      },
-      {
-        label: 'Footer',
-        href: '/admin/globals/footer',
-        icon: Layers,
-      },
-    ],
-  },
-  {
-    id: 'system',
-    title: 'SYSTEM & ACCESS',
-    items: [
-      {
-        label: 'Users & Admins',
-        href: '/admin/collections/users',
-        icon: Users,
-      },
-      {
-        label: 'Redirects',
-        href: '/admin/collections/redirects',
-        icon: Compass,
-      },
-    ],
-  },
-]
-
-export const AdminNav: React.FC<any> = () => {
+export const AdminNav: React.FC = () => {
   const pathname = usePathname() || ''
+  const { user } = useAuth()
+  const isAdmin = (user as { role?: string } | null)?.role === 'admin'
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [leadCount, setLeadCount] = useState<number | null>(null)
+  const [pending, setPending] = useState(0)
 
   useEffect(() => {
-    fetch('/api/bookings?limit=1')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data?.totalDocs !== undefined) setLeadCount(data.totalDocs)
-      })
+    // Earlier versions kept the session token here, where any script on the page could read it.
+    localStorage.removeItem('payload-token')
+    localStorage.removeItem('adminToken')
+  }, [])
+
+  useEffect(() => {
+    setMobileOpen(false)
+    if (!user) return
+    fetch('/api/bookings?status=Pending&limit=1', { credentials: 'include' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => typeof data?.totalDocs === 'number' && setPending(data.totalDocs))
       .catch(() => {})
-  }, [pathname])
+  }, [pathname, user])
+
+  useEffect(() => {
+    if (!mobileOpen) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMobileOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [mobileOpen])
+
+  const groups: { title?: string; items: NavItem[] }[] = [
+    {
+      items: [
+        { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
+        { label: 'Leads & bookings', href: '/admin/collections/bookings', icon: Inbox, badge: pending },
+      ],
+    },
+    // Staff accounts can only work with leads, so they are not shown screens they cannot save.
+    ...(isAdmin
+      ? [
+          {
+            title: 'Website content',
+            items: [
+              { label: 'Tour packages', href: '/admin/collections/tours', icon: MapPin },
+              { label: 'Pages', href: '/admin/collections/pages', icon: FileText },
+              { label: 'Fleet', href: '/admin/collections/fleet', icon: Car },
+              { label: 'Gallery', href: '/admin/collections/gallery', icon: Image },
+              { label: 'Testimonials', href: '/admin/collections/testimonials', icon: MessageSquare },
+              { label: 'FAQs', href: '/admin/collections/faqs', icon: HelpCircle },
+              { label: 'Media library', href: '/admin/collections/media', icon: HardDrive },
+            ],
+          },
+          {
+            title: 'Settings',
+            items: [
+              { label: 'Site settings', href: '/admin/globals/site-settings', icon: Settings },
+              { label: 'Menu links', href: '/admin/globals/navigation', icon: Navigation },
+              { label: 'Footer links', href: '/admin/globals/footer', icon: Layers },
+              { label: 'Users', href: '/admin/collections/users', icon: Users },
+              { label: 'Redirects', href: '/admin/collections/redirects', icon: Shuffle },
+            ],
+          },
+        ]
+      : []),
+  ]
+
+  const isActive = (href: string) =>
+    pathname === href || (href !== '/admin' && pathname.startsWith(`${href}/`))
 
   return (
     <>
-      {/* Mobile Hamburger Toggle */}
       <button
         type="button"
-        className="admin-mobile-nav-toggle"
-        onClick={() => setMobileOpen(!mobileOpen)}
-        style={{
-          position: 'fixed',
-          top: '10px',
-          left: '12px',
-          zIndex: 110,
-          background: '#FFFFFF',
-          border: '1px solid #E2E8F0',
-          borderRadius: '6px',
-          padding: '6px',
-          cursor: 'pointer',
-          alignItems: 'center',
-          justifyContent: 'center',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.06)',
-        }}
-        aria-label="Toggle navigation"
+        className="ctc-nav-toggle"
+        onClick={() => setMobileOpen((open) => !open)}
+        aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+        aria-expanded={mobileOpen}
+        aria-controls="ctc-nav"
       >
-        {mobileOpen ? <X size={20} color="#0F172A" /> : <Menu size={20} color="#0F172A" />}
+        {mobileOpen ? <X size={20} /> : <Menu size={20} />}
       </button>
+      {mobileOpen && <div className="ctc-nav-backdrop" onClick={() => setMobileOpen(false)} />}
 
-      {/* Unified Full Sidebar Navigation */}
-      <aside
-        className={`admin-two-tier-nav ${mobileOpen ? 'admin-two-tier-nav--mobile-open' : ''}`}
-        aria-label="Admin Navigation"
-        style={{
-          width: '240px',
-          minWidth: '240px',
-          maxWidth: '240px',
-          display: 'flex',
-          flexDirection: 'column',
-          height: '100vh',
-          background: '#FFFFFF',
-          borderRight: '1px solid #E2E8F0',
-          boxSizing: 'border-box',
-        }}
-      >
-        {/* Brand Header */}
-        <div
-          style={{
-            padding: '14px 16px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            borderBottom: '1px solid #E2E8F0',
-            background: '#0F172A',
-            flexShrink: 0,
-          }}
-        >
-          <Link
-            href="/admin"
-            style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '8px',
-              background: '#FACC15',
-              color: '#0F172A',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 900,
-              fontSize: '13px',
-              textDecoration: 'none',
-              flexShrink: 0,
-            }}
-            title="CityTourCabs Admin Dashboard"
-          >
-            CTC
-          </Link>
-          <div style={{ overflow: 'hidden' }}>
-            <Link
-              href="/admin"
-              style={{
-                fontSize: '13px',
-                fontWeight: 800,
-                color: '#F8FAFC',
-                textDecoration: 'none',
-                display: 'block',
-                lineHeight: 1.2,
-              }}
-            >
-              CityTourCabs
-            </Link>
-            <div style={{ fontSize: '10px', color: '#94A3B8', fontWeight: 500, letterSpacing: '0.02em' }}>
-              Admin & CMS Portal
-            </div>
-          </div>
-        </div>
+      <aside id="ctc-nav" className={`ctc-nav${mobileOpen ? ' ctc-nav--open' : ''}`} aria-label="Admin menu">
+        <Link href="/admin" className="ctc-nav__brand">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/optimized/logo-128.webp" alt="" width={34} height={34} />
+          <span>
+            City Tour Cabs
+            <small>Admin</small>
+          </span>
+        </Link>
 
-        {/* Scrollable Navigation Body */}
-        <div
-          style={{
-            flex: 1,
-            overflowY: 'auto',
-            padding: '12px 8px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '14px',
-          }}
-        >
-          {/* Main Dashboard Link */}
-          <div>
-            <Link
-              href="/admin"
-              className={`admin-nav-panel__link ${pathname === '/admin' ? 'admin-nav-panel__link--active' : ''}`}
-              onClick={() => setMobileOpen(false)}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <LayoutDashboard size={16} color={pathname === '/admin' ? '#854D0E' : '#64748B'} />
-                <span style={{ fontWeight: 600 }}>Dashboard Overview</span>
-              </div>
-            </Link>
-          </div>
-
-          {/* Grouped Links */}
-          {navGroups.map((group) => (
-            <div key={group.id} style={{ display: 'flex', flexDirection: 'column' }}>
-              <div
-                style={{
-                  padding: '2px 10px 4px',
-                  fontSize: '10px',
-                  fontWeight: 700,
-                  letterSpacing: '0.05em',
-                  textTransform: 'uppercase',
-                  color: '#94A3B8',
-                }}
-              >
-                {group.title}
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                {group.items.map((item) => {
-                  const ItemIcon = item.icon
-                  const isItemActive =
-                    pathname === item.href ||
-                    (item.href !== '/admin' && pathname.startsWith(`${item.href}/`))
-
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={`admin-nav-panel__link ${
-                        isItemActive ? 'admin-nav-panel__link--active' : ''
-                      }`}
-                      onClick={() => setMobileOpen(false)}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <ItemIcon size={15} color={isItemActive ? '#854D0E' : '#64748B'} />
-                        <span>{item.label}</span>
-                      </div>
-                      {item.label === 'Form Submissions' && leadCount !== null && leadCount > 0 && (
-                        <span className="admin-nav-panel__badge">{leadCount}</span>
-                      )}
-                    </Link>
-                  )
-                })}
-              </div>
+        <nav className="ctc-nav__body">
+          {groups.map((group, i) => (
+            <div key={group.title || i} className="ctc-nav__group">
+              {group.title && <div className="ctc-nav__title">{group.title}</div>}
+              {group.items.map(({ label, href, icon: ItemIcon, badge }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="ctc-nav__link"
+                  aria-current={isActive(href) ? 'page' : undefined}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  <ItemIcon size={17} />
+                  <span>{label}</span>
+                  {badge ? (
+                    <span className="ctc-nav__badge" title={`${badge} pending`}>
+                      {badge}
+                    </span>
+                  ) : null}
+                </Link>
+              ))}
             </div>
           ))}
-        </div>
+        </nav>
 
-        {/* Pinned Bottom Actions */}
-        <div
-          style={{
-            padding: '10px 8px',
-            borderTop: '1px solid #E2E8F0',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '2px',
-            background: '#F8FAFC',
-            flexShrink: 0,
-          }}
-        >
-          <a
-            href="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="admin-nav-panel__link"
-            style={{ fontSize: '12px', color: '#475569' }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Compass size={14} color="#64748B" />
-              <span>View Live Website</span>
-            </div>
-            <ExternalLink size={12} color="#94A3B8" />
+        <div className="ctc-nav__foot">
+          <a href="/" target="_blank" rel="noopener noreferrer" className="ctc-nav__link">
+            <ExternalLink size={17} />
+            <span>View website</span>
           </a>
-          <a
-            href="/admin/logout"
-            className="admin-nav-panel__link"
-            style={{ fontSize: '12px', color: '#DC2626' }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <LogOut size={14} color="#DC2626" />
-              <span>Log Out</span>
-            </div>
-          </a>
+          <Link href="/admin/account" className="ctc-nav__link" aria-current={isActive('/admin/account') ? 'page' : undefined}>
+            <UserCircle size={17} />
+            <span>My account</span>
+          </Link>
+          <Link href="/admin/logout" className="ctc-nav__link">
+            <LogOut size={17} />
+            <span>Log out</span>
+          </Link>
         </div>
       </aside>
     </>

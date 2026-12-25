@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getPayload } from 'payload';
 import config from '@/payload.config';
-import tourPagesData from '@/data/tourPagesData.json';
+import { TOUR_CONTENT } from '@/modules/tours/content';
 
 export const revalidate = 3600;
 
@@ -21,16 +21,14 @@ const STATIC_ROUTES: Array<{
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://citytourcabs.in').replace(/\/$/, '');
-  const now = new Date();
 
   const routes: MetadataRoute.Sitemap = STATIC_ROUTES.map(({ path, priority, changeFrequency }) => ({
     url: `${baseUrl}${path}`,
-    lastModified: now,
     changeFrequency,
     priority,
   }));
 
-  const tourSlugs = new Set(Object.keys(tourPagesData));
+  const tourSlugs = new Set<string>();
   const pageSlugs = new Set<string>();
   const updatedAt = new Map<string, string>();
 
@@ -77,19 +75,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       pageNum++;
     } while (pageNum < 50);
   } catch (err) {
+    Object.keys(TOUR_CONTENT).forEach((slug) => tourSlugs.add(slug));
     console.warn('[Sitemap] CMS query failed; using static fallback slugs:', err instanceof Error ? err.message : err);
   }
 
   const tourEntries: MetadataRoute.Sitemap = [...tourSlugs].map((slug) => ({
     url: `${baseUrl}/tours/${encodeURIComponent(slug)}`,
-    lastModified: updatedAt.has(`tour:${slug}`) ? new Date(updatedAt.get(`tour:${slug}`)!) : now,
+    ...(updatedAt.has(`tour:${slug}`) ? { lastModified: new Date(updatedAt.get(`tour:${slug}`)!) } : {}),
     changeFrequency: 'weekly' as const,
     priority: 0.85,
   }));
 
   const pageEntries: MetadataRoute.Sitemap = [...pageSlugs].map((slug) => ({
     url: `${baseUrl}/${encodeURIComponent(slug)}`,
-    lastModified: updatedAt.has(`page:${slug}`) ? new Date(updatedAt.get(`page:${slug}`)!) : now,
+    ...(updatedAt.has(`page:${slug}`) ? { lastModified: new Date(updatedAt.get(`page:${slug}`)!) } : {}),
     changeFrequency: 'monthly' as const,
     priority: 0.7,
   }));

@@ -1,41 +1,19 @@
 'use client'
 
 import React from 'react'
+import { useRouter } from 'next/navigation'
 import type { DefaultCellComponentProps } from 'payload'
+import { LeadStatusSelect } from '../leads/LeadStatusSelect'
 
-export const StatusCell: React.FC<DefaultCellComponentProps> = ({ cellData }) => {
-  const status = typeof cellData === 'string' ? cellData.toLowerCase() : 'pending'
-
-  let pillClass = 'status-pill status-pill--pending'
-  let label = 'Pending'
-
-  if (status === 'in_progress' || status === 'in-progress' || status === 'in progress') {
-    pillClass = 'status-pill status-pill--in_progress'
-    label = 'In Progress'
-  } else if (status === 'confirmed') {
-    pillClass = 'status-pill status-pill--confirmed'
-    label = 'Confirmed'
-  } else if (status === 'completed') {
-    pillClass = 'status-pill status-pill--completed'
-    label = 'Completed'
-  } else if (status === 'cancelled') {
-    pillClass = 'status-pill status-pill--cancelled'
-    label = 'Cancelled'
-  }
-
+export const StatusCell: React.FC<DefaultCellComponentProps> = ({ cellData, rowData }) => {
+  const router = useRouter()
   return (
-    <span className={pillClass}>
-      <span
-        style={{
-          width: '6px',
-          height: '6px',
-          borderRadius: '50%',
-          backgroundColor: 'currentColor',
-          display: 'inline-block',
-        }}
-      />
-      {label}
-    </span>
+    <LeadStatusSelect
+      id={String(rowData?.id || '')}
+      name={rowData?.name}
+      status={typeof cellData === 'string' ? cellData : 'Pending'}
+      onChanged={() => router.refresh()}
+    />
   )
 }
 

@@ -5,6 +5,9 @@ import config from '@/payload.config';
 import { CACHE_TAGS } from '@/cms/hooks/revalidate';
 import { TourPackage } from './types';
 import { getFallbackTour, FALLBACK_TOURS_CATALOG } from './fallback';
+import { TOUR_CONTENT } from './content';
+import { tourDisplayName } from './displayName';
+import { resolveTourText } from './pageText';
 import { defaultTourCards, TourCardItem } from './defaultTours';
 
 const fetchCachedTourBySlug = unstable_cache(
@@ -43,24 +46,33 @@ const fetchCachedTourBySlug = unstable_cache(
             (typeof doc.heroImageMedia === 'object' && doc.heroImageMedia?.filename
               ? `/media/${doc.heroImageMedia.filename}`
               : detailsBlock?.heroImage || doc.heroImage || fallback?.heroImage),
-          rules: cmsRules && cmsRules.length > 0 ? cmsRules : fallback?.rules,
+          rules: cmsRules || [],
+          rateColumns: detailsBlock?.rateColumns || [],
+          rates: detailsBlock?.rates || [],
+          attractions: detailsBlock?.attractions || [],
+          tempoTraveller13Rate: detailsBlock?.tempoTraveller13Rate || undefined,
+          tempoTraveller17Rate: detailsBlock?.tempoTraveller17Rate || undefined,
           coverageDetails: detailsBlock?.coverageDetails || undefined,
           attractionTitle: detailsBlock?.attractionTitle || undefined,
+          text: resolveTourText(slug, detailsBlock?.tourName || doc.title || slug, doc.layout),
           leftHtml: doc.itineraryHtml || fallback?.leftHtml || '',
           rightHtml: doc.rateTableHtml || fallback?.rightHtml || '',
-          startingPrice: doc.starting_price || doc.startingPrice || fallback?.startingPrice || '₹2,300',
+          startingPrice: doc.startingPrice || undefined,
           rating: fallback?.rating || 4.9,
           reviewsCount: fallback?.reviewsCount || 340,
           seo: doc.seo || null,
         };
       }
+
+      // The CMS answered and has no such tour, so it was deleted.
+      return null;
     } catch (err) {
       console.warn(`[Tour Queries] Using static fallback for tour "${slug}":`, err instanceof Error ? err.message : err);
     }
 
     return fallback;
   },
-  ['cms-tour-by-slug'],
+  ['cms-tour-by-slug-v3'],
   { revalidate: 300, tags: [CACHE_TAGS.tours] }
 );
 
@@ -86,7 +98,7 @@ const fetchCachedAllTours = unstable_cache(
             title: doc.title,
             tagline: doc.tagline || fallback?.tagline || '',
             shortDescription: doc.description || fallback?.shortDescription || '',
-            startingPrice: doc.starting_price || doc.startingPrice || fallback?.startingPrice || '₹2,300',
+            startingPrice: doc.startingPrice || undefined,
             heroImage: doc.hero_image || fallback?.heroImage || '',
             rating: 4.9,
             reviewsCount: 340,
@@ -103,7 +115,7 @@ const fetchCachedAllTours = unstable_cache(
       title: t.title,
       tagline: t.tagline,
       shortDescription: t.shortDescription,
-      startingPrice: t.startingPrice,
+      startingPrice: TOUR_CONTENT[t.id]?.startingPrice,
       heroImage: t.banner,
       rating: t.rating,
       reviewsCount: t.reviewsCount,
@@ -174,7 +186,7 @@ export const getTourLinks = cache(async () => {
   return cards
     .filter((tour) => tour?.title && tour?.href)
     .map((tour) => ({
-      name: tour.title,
+      name: tourDisplayName(tour.id, tour.title),
       href: tour.href,
     }));
 });

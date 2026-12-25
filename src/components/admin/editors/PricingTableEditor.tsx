@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import { DEFAULT_RATE_COLUMNS, MAX_RATE_COLUMNS, readRateCell, writeRateCells } from '@/modules/tours/rateColumns'
 import { Plus, Trash2, Copy, ArrowUp, ArrowDown, Settings, Sparkles, Bus } from 'lucide-react'
 
 export interface PricingRateRow {
@@ -46,61 +47,36 @@ export const PricingTableEditor: React.FC<PricingTableEditorProps> = ({
   coverageDetails = '',
   onChange,
 }) => {
-  // Determine if this tour uses standard hours (e.g. Mumbai Darshan) or custom packages (e.g. Konkan)
-  const hasStandardHours = rates.some(
-    (r) => Boolean((r.h8 && r.h8 !== '₹0') || (r.h10 && r.h10 !== '₹0') || (r.h12 && r.h12 !== '₹0'))
-  )
-  const isCustomColumns = !hasStandardHours && rateColumns && rateColumns.length > 0
+  // The CMS stores prices in fixed fields, so columns map onto them by position.
+  const names = rateColumns.slice(0, MAX_RATE_COLUMNS).map((c) => c.colName || '')
+  const labels = names.length > 0 ? names : DEFAULT_RATE_COLUMNS
+  const rowValues = (row: PricingRateRow) => labels.map((_, i) => readRateCell(row, labels.length, i))
 
-  // Display columns definition
-  const columns = hasStandardHours
-    ? [
-        { key: 'h8', label: rateColumns?.[0]?.colName || '8 Hrs / 80 Km' },
-        { key: 'h10', label: rateColumns?.[1]?.colName || '10 Hrs / 100 Km' },
-        { key: 'h12', label: rateColumns?.[2]?.colName || '12 Hrs / 120 Km' },
-        { key: 'extra', label: rateColumns?.[3]?.colName || 'Extra Rate' },
-      ]
-    : isCustomColumns
-    ? rateColumns.map((c, i) => ({
-        key: `col${i + 1}`,
-        label: c.colName || `Package ${i + 1}`,
-        origIndex: i,
-      }))
-    : [
-        { key: 'h8', label: '8 Hrs / 80 Km' },
-        { key: 'h10', label: '10 Hrs / 100 Km' },
-        { key: 'h12', label: '12 Hrs / 120 Km' },
-        { key: 'extra', label: 'Extra Rate' },
-      ]
+  const emit = (next: { rateColumns?: PricingColumn[]; rates?: PricingRateRow[] }) =>
+    onChange({ rateColumns, rates, tempoTraveller13Rate, tempoTraveller17Rate, coverageDetails, ...next })
 
-  // Cell change handler
-  const handleCellChange = (rowIndex: number, field: string, value: string) => {
-    const newRates = [...rates]
-    newRates[rowIndex] = {
-      ...newRates[rowIndex],
-      [field]: value,
-    }
-    onChange({ rateColumns, rates: newRates, tempoTraveller13Rate, tempoTraveller17Rate, coverageDetails })
-  }
+  const handleVehicleChange = (rowIndex: number, vehicle: string) =>
+    emit({ rates: rates.map((row, i) => (i === rowIndex ? { ...row, vehicle } : row)) })
+
+  const handleCellChange = (rowIndex: number, colIndex: number, value: string) =>
+    emit({
+      rates: rates.map((row, i) =>
+        i === rowIndex
+          ? writeRateCells(row, rowValues(row).map((cell, c) => (c === colIndex ? value : cell)))
+          : row
+      ),
+    })
+
+  /** Replaces the column list and moves each row's prices along with it. */
+  const changeColumns = (columns: PricingColumn[], move: (values: string[]) => string[]) =>
+    emit({ rateColumns: columns, rates: rates.map((row) => writeRateCells(row, move(rowValues(row)))) })
+
+  const editableColumns = (): PricingColumn[] =>
+    names.length > 0 ? rateColumns.slice(0, MAX_RATE_COLUMNS) : DEFAULT_RATE_COLUMNS.map((colName) => ({ colName }))
 
   // Add Vehicle
   const handleAddVehicle = () => {
-    const initialRate: PricingRateRow = {
-      id: `rate-${Date.now()}`,
-      vehicle: 'New Vehicle (e.g. Innova Crysta)',
-      extra: '₹0/km',
-    }
-    if (isCustomColumns) {
-      rateColumns.forEach((_, i) => {
-        initialRate[`col${i + 1}`] = '₹0'
-      })
-    } else {
-      initialRate.h8 = '₹0'
-      initialRate.h10 = '₹0'
-      initialRate.h12 = '₹0'
-    }
-    const newRates = [...rates, initialRate]
-    onChange({ rateColumns, rates: newRates, tempoTraveller13Rate, tempoTraveller17Rate, coverageDetails })
+    emit({ rates: [...rates, { id: `rate-${Date.now()}`, vehicle: '' }] })
   }
 
   // Duplicate Vehicle
@@ -132,25 +108,18 @@ export const PricingTableEditor: React.FC<PricingTableEditorProps> = ({
     onChange({ rateColumns, rates: newRates, tempoTraveller13Rate, tempoTraveller17Rate, coverageDetails })
   }
 
-  // Column Header Rename
-  const handleColumnNameChange = (colIndex: number, newName: string) => {
-    const newCols = [...rateColumns]
-    newCols[colIndex] = { ...newCols[colIndex], colName: newName }
-    onChange({ rateColumns: newCols, rates, tempoTraveller13Rate, tempoTraveller17Rate, coverageDetails })
-  }
+  const handleColumnNameChange = (colIndex: number, colName: string) =>
+    emit({ rateColumns: editableColumns().map((col, i) => (i === colIndex ? { ...col, colName } : col)) })
 
-  // Add Column
-  const handleAddColumn = () => {
-    const newCols = [...(rateColumns || [])]
-    const nextIndex = newCols.length + 1
-    newCols.push({ colName: `Package ${nextIndex} (Duration / Kms)` })
-    onChange({ rateColumns: newCols, rates, tempoTraveller13Rate, tempoTraveller17Rate, coverageDetails })
-  }
+  const handleAddColumn = () =>
+    changeColumns([...editableColumns(), { colName: 'New package' }], (values) => [...values, ''])
 
-  // Delete Column
   const handleDeleteColumn = (colIndex: number) => {
-    const newCols = rateColumns.filter((_, i) => i !== colIndex)
-    onChange({ rateColumns: newCols, rates, tempoTraveller13Rate, tempoTraveller17Rate, coverageDetails })
+    if (!confirm(`Remove the "${labels[colIndex]}" column and its prices?`)) return
+    changeColumns(
+      editableColumns().filter((_, i) => i !== colIndex),
+      (values) => values.filter((_, i) => i !== colIndex)
+    )
   }
 
   return (
@@ -160,13 +129,13 @@ export const PricingTableEditor: React.FC<PricingTableEditorProps> = ({
         <div className="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <span>Vehicle Pricing Matrix</span>
+              <span>Price for each vehicle</span>
               <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">
                 {rates.length} Vehicles
               </span>
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Edit rates and vehicle names directly in the grid. Changes update in real-time.
+              Type prices as visitors should see them, for example ₹2,300. An empty price shows a dash.
             </p>
           </div>
 
@@ -174,10 +143,12 @@ export const PricingTableEditor: React.FC<PricingTableEditorProps> = ({
             <button
               type="button"
               onClick={handleAddColumn}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition cursor-pointer"
+              disabled={labels.length >= MAX_RATE_COLUMNS}
+              title={labels.length >= MAX_RATE_COLUMNS ? `Up to ${MAX_RATE_COLUMNS} columns` : undefined}
+              className="disabled:opacity-50 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 text-slate-500" />
-              <span>Add Package Column</span>
+              <span>Add package</span>
             </button>
             <button
               type="button"
@@ -185,32 +156,29 @@ export const PricingTableEditor: React.FC<PricingTableEditorProps> = ({
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-yellow-400 hover:bg-yellow-500 text-slate-900 text-xs font-bold shadow-2xs transition cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Add Vehicle</span>
+              <span>Add vehicle</span>
             </button>
           </div>
         </div>
 
         {/* The Grid Table */}
-        <div className="overflow-x-auto">
+        <div className="ctc-rates overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-slate-100/80 border-b border-slate-200 text-slate-700 uppercase tracking-wider font-bold">
+              <tr className="bg-slate-100/80 border-b border-slate-200 text-slate-700 font-bold">
                 <th className="py-2.5 px-3 w-48 min-w-[180px]">Vehicle</th>
-                {columns.map((col, idx) => (
-                  <th key={col.key} className="py-2.5 px-3 min-w-[140px]">
+                {labels.map((label, idx) => (
+                  <th key={idx} data-label={`Package ${idx + 1}`} className="py-2.5 px-3 min-w-[140px]">
                     <div className="flex items-center justify-between gap-1">
-                      {isCustomColumns ? (
                         <input
                           type="text"
-                          value={col.label}
+                          value={label}
+                          aria-label={`Column ${idx + 1} name`}
                           onChange={(e) => handleColumnNameChange(idx, e.target.value)}
-                          className="w-full font-bold uppercase text-[11px] bg-transparent border-b border-dashed border-slate-400 focus:border-slate-800 focus:bg-white px-1 py-0.5 outline-none rounded-xs"
+                          className="w-full font-bold text-[11px] bg-transparent border-b border-dashed border-slate-400 focus:border-slate-800 focus:bg-white px-1 py-0.5 outline-none rounded-xs"
                           title="Click to rename package column"
                         />
-                      ) : (
-                        <span>{col.label}</span>
-                      )}
-                      {isCustomColumns && (
+                      {labels.length > 1 && (
                         <button
                           type="button"
                           onClick={() => handleDeleteColumn(idx)}
@@ -229,29 +197,30 @@ export const PricingTableEditor: React.FC<PricingTableEditorProps> = ({
             <tbody className="divide-y divide-slate-100">
               {rates.length === 0 ? (
                 <tr>
-                  <td colSpan={columns.length + 2} className="py-8 text-center text-slate-400">
+                  <td colSpan={labels.length + 2} className="py-8 text-center text-slate-400">
                     No vehicles in pricing grid. Click &ldquo;Add Vehicle&rdquo; above.
                   </td>
                 </tr>
               ) : (
                 rates.map((row, rIdx) => (
                   <tr key={row.id || rIdx} className="hover:bg-slate-50/70 transition">
-                    <td className="py-2 px-3">
+                    <td data-label="Vehicle" className="py-2 px-3">
                       <input
                         type="text"
                         value={row.vehicle || ''}
-                        onChange={(e) => handleCellChange(rIdx, 'vehicle', e.target.value)}
+                        onChange={(e) => handleVehicleChange(rIdx, e.target.value)}
                         placeholder="Vehicle Name"
                         className="w-full px-2.5 py-1.5 font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-md focus:bg-white focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 outline-none transition"
                       />
                     </td>
-                    {columns.map((col) => (
-                      <td key={col.key} className="py-2 px-3">
+                    {labels.map((label, cIdx) => (
+                      <td key={cIdx} data-label={label} className="py-2 px-3">
                         <input
                           type="text"
-                          value={row[col.key] || ''}
-                          onChange={(e) => handleCellChange(rIdx, col.key, e.target.value)}
-                          placeholder="₹0"
+                          aria-label={`${row.vehicle || 'Vehicle'}: ${label}`}
+                          value={readRateCell(row, labels.length, cIdx)}
+                          onChange={(e) => handleCellChange(rIdx, cIdx, e.target.value)}
+                          placeholder="e.g. ₹4,500"
                           className="w-full px-2.5 py-1.5 font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-md focus:bg-white focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 outline-none transition"
                         />
                       </td>
@@ -307,14 +276,14 @@ export const PricingTableEditor: React.FC<PricingTableEditorProps> = ({
         <div className="flex items-center gap-2 mb-3 pb-2.5 border-b border-slate-100">
           <Bus className="w-4 h-4 text-yellow-600" />
           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-            Special Vehicles & Tempo Traveller Rates
+            Tempo Traveller
           </h4>
         </div>
 
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Tempo Traveller (13 Seater) Rate
+              13 Seater price
             </label>
             <input
               type="text"
@@ -335,7 +304,7 @@ export const PricingTableEditor: React.FC<PricingTableEditorProps> = ({
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Tempo Traveller (17 Seater) Rate
+              17 Seater price
             </label>
             <input
               type="text"
@@ -356,7 +325,7 @@ export const PricingTableEditor: React.FC<PricingTableEditorProps> = ({
 
           <div className="sm:col-span-2">
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Coverage & Inclusions Information
+              What each package covers
             </label>
             <textarea
               rows={2}

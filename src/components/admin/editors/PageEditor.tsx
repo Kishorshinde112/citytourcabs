@@ -20,6 +20,37 @@ import {
 } from 'lucide-react'
 import GoogleSearchPreview from './GoogleSearchPreview'
 import { ImageUploader } from './ImageUploader'
+import { PageTextEditor, plainText } from './PageTextEditor'
+import { AboutSectionsEditor } from './AboutSectionsEditor'
+import { ABOUT_HERO, usesAboutDesign } from '@/data/aboutSections'
+import { applyAboutRow, applyAboutText, setHero, withoutEmptyCards } from '@/modules/about/applyPageEdit'
+import { PageFrame } from './PageFrame'
+import { BUILT_IN_PAGES } from '@/data/pageText'
+
+/** Sections this editor can fully set up; the website fills in the rest from the CMS collections. */
+const ADDABLE_BLOCKS = ['richText', 'hero', 'tourGrid', 'whyChooseUs', 'fleet', 'testimonials', 'faq', 'bookingContactForm']
+
+/** Pages live directly under the site address, so a slug is one part without slashes or symbols. */
+const cleanSlug = (input: string) =>
+  input
+    .toLowerCase()
+    .replace(/^[\s/]+/, '')
+    .replace(/[\s/]+/g, '-')
+    .replace(/[^a-z0-9_-]/g, '')
+
+/** Text typed on the page itself; only Terms shows the page title there. */
+const applyPageText = (doc: any, field: string, value: string) =>
+  field === 'title' ? { ...doc, title: value } : applyAboutText(doc, field, value)
+
+/** Saves formatted text typed on the page. "new" is a page that still shows its standard text. */
+function applyRichText(doc: any, id: string, content: any) {
+  const tempId = id === 'new' ? 'blk-page-text' : id
+  const exists = doc.layout.some((block: any) => block._tempId === tempId)
+  const layout = exists
+    ? doc.layout.map((block: any) => (block._tempId === tempId ? { ...block, content } : block))
+    : [...doc.layout, { blockType: 'richText', _tempId: tempId, content }]
+  return { ...doc, layout }
+}
 
 export const PageEditor: React.FC<any> = (props) => {
   const router = useRouter()
@@ -30,14 +61,16 @@ export const PageEditor: React.FC<any> = (props) => {
     if (props?.doc?.id) return props.doc.id
     const segments = (params?.segments as string[]) || []
     if (segments.length >= 3 && segments[1] === 'pages') {
-      return segments[2]
+      return segments[2] === 'create' ? null : segments[2]
     }
     const match = typeof window !== 'undefined' ? window.location.pathname.match(/\/collections\/pages\/([^/?#]+)/) : null
-    return match ? match[1] : '1'
+    return match && match[1] !== 'create' ? match[1] : null
   }, [params, props?.id, props?.doc?.id])
 
   const [activeTab, setActiveTab] = useState<'content' | 'seo' | 'settings'>('content')
+  const [onPage, setOnPage] = useState(true)
   const [loading, setLoading] = useState<boolean>(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [saving, setSaving] = useState<boolean>(false)
   const [saveSuccess, setSaveSuccess] = useState<boolean>(false)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -58,15 +91,19 @@ export const PageEditor: React.FC<any> = (props) => {
   useEffect(() => {
     let isMounted = true
     async function loadPage() {
-      if (!pageId) return
+      if (!pageId) {
+        setActiveTab('settings')
+        setLoading(false)
+        return
+      }
+      setLoadError(null)
       setLoading(true)
       try {
-        const token = localStorage.getItem('payload-token') || localStorage.getItem('adminToken')
         const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-        if (token) headers['Authorization'] = `Bearer ${token}`
 
         const res = await fetch(`/api/pages/${pageId}`, { credentials: 'include', headers })
-        if (res.ok) {
+        if (!res.ok) throw new Error(`the server answered ${res.status}`)
+        {
           const data = await res.json()
           if (!isMounted) return
 
@@ -74,7 +111,7 @@ export const PageEditor: React.FC<any> = (props) => {
           const normalizedBlocks = (data.layout || []).map((b: any, idx: number) => ({
             ...b,
             _tempId: b.id || `blk-${idx}-${Date.now()}`,
-            _isCollapsed: true,
+            _isCollapsed: b.blockType !== 'richText',
           }))
 
           setDoc({
@@ -92,6 +129,7 @@ export const PageEditor: React.FC<any> = (props) => {
         }
       } catch (err) {
         console.error('Failed to load page:', err)
+        if (isMounted) setLoadError(err instanceof Error ? err.message : 'unknown error')
       } finally {
         if (isMounted) setLoading(false)
       }
@@ -108,20 +146,34 @@ export const PageEditor: React.FC<any> = (props) => {
     setSaveSuccess(false)
   }, [])
 
+  // Warn before a refresh or tab close loses edits
+  useEffect(() => {
+    if (!isDirty) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [isDirty])
+
   // Save changes
   const handleSave = async () => {
-    if (saving) return
+    if (saving || loadError) return
+    if (!doc.title.trim() || !doc.slug.trim()) {
+      setOnPage(false)
+      setActiveTab('settings')
+      setSaveError('Add a page title and a URL slug before saving.')
+      return
+    }
     setSaving(true)
     setSaveError(null)
 
     try {
-      const token = localStorage.getItem('payload-token') || localStorage.getItem('adminToken')
       const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-      if (token) headers['Authorization'] = `Bearer ${token}`
 
       // Clean layout blocks before sending
-      const cleanLayout = doc.layout.map((b: any) => {
-        const { _tempId, _isCollapsed, ...rest } = b
+      const cleanLayout = withoutEmptyCards(doc.layout).map((b: any) => {
+        const { _tempId, _isCollapsed, _startFrom, ...rest } = b
+        // The CMS stores the image as a media ID, but sends back the whole media record.
+        if (rest.image && typeof rest.image === 'object') rest.image = rest.image.id
         return rest
       })
 
@@ -132,8 +184,8 @@ export const PageEditor: React.FC<any> = (props) => {
         seo: doc.seo,
       }
 
-      const res = await fetch(`/api/pages/${pageId}`, {
-        method: 'PATCH',
+      const res = await fetch(pageId ? `/api/pages/${pageId}` : '/api/pages', {
+        method: pageId ? 'PATCH' : 'POST',
         headers,
         credentials: 'include',
         body: JSON.stringify(payloadBody),
@@ -142,10 +194,15 @@ export const PageEditor: React.FC<any> = (props) => {
       if (res.ok) {
         setSaveSuccess(true)
         setIsDirty(false)
+        if (!pageId) {
+          const created = await res.json()
+          router.replace(`/admin/collections/pages/${created.doc.id}`)
+          return
+        }
         setTimeout(() => setSaveSuccess(false), 3000)
       } else {
         const errData = await res.json().catch(() => ({}))
-        setSaveError(errData.message || 'Failed to save page.')
+        setSaveError(errData.errors?.[0]?.message || errData.message || 'The page was not saved. Please try again.')
       }
     } catch (err: any) {
       setSaveError(err.message || 'Network error saving page.')
@@ -156,7 +213,7 @@ export const PageEditor: React.FC<any> = (props) => {
 
   // Block handlers
   const handleToggleBlock = (index: number) => {
-    updateDoc((prev) => {
+    setDoc((prev: any) => {
       const nextLayout = [...prev.layout]
       nextLayout[index] = { ...nextLayout[index], _isCollapsed: !nextLayout[index]._isCollapsed }
       return { ...prev, layout: nextLayout }
@@ -164,7 +221,7 @@ export const PageEditor: React.FC<any> = (props) => {
   }
 
   const handleCollapseAllBlocks = (collapse: boolean) => {
-    updateDoc((prev) => ({
+    setDoc((prev: any) => ({
       ...prev,
       layout: prev.layout.map((b: any) => ({ ...b, _isCollapsed: collapse })),
     }))
@@ -182,7 +239,15 @@ export const PageEditor: React.FC<any> = (props) => {
     })
   }
 
+  const handleAddBlock = (blockType: string, startFrom?: string) => {
+    updateDoc((prev) => ({
+      ...prev,
+      layout: [...prev.layout, { blockType, _tempId: `blk-new-${Date.now()}`, _isCollapsed: false, _startFrom: startFrom }],
+    }))
+  }
+
   const handleDeleteBlock = (index: number) => {
+    if (!confirm('Remove this section from the page?')) return
     updateDoc((prev) => ({
       ...prev,
       layout: prev.layout.filter((_: any, i: number) => i !== index),
@@ -211,7 +276,7 @@ export const PageEditor: React.FC<any> = (props) => {
       case 'bookingForm':
         return { label: 'Booking Form', sub: block.title || 'Book Your Cab or Contact Us' }
       case 'richText':
-        return { label: 'Rich Text / Content', sub: 'Standard Page Content Block' }
+        return { label: 'Text', sub: plainText(block.content).slice(0, 90) || 'Headings, paragraphs, lists and links' }
       default:
         return { label: block.blockType || 'Content Block', sub: block.title || 'Configured block' }
     }
@@ -226,11 +291,18 @@ export const PageEditor: React.FC<any> = (props) => {
     )
   }
 
-  const isHomePage = doc.slug === 'home' || doc.slug === '/' || doc.slug === ''
+  const builtIn = BUILT_IN_PAGES[doc.slug]
+  const isAboutPage = doc.slug === 'about' && usesAboutDesign(doc.layout)
+  // Pages with their own design can be edited on the page itself, as long as they still use it.
+  const usesOwnDesign =
+    isAboutPage || (Boolean(builtIn) && doc.slug !== 'about' && doc.layout.every((b: any) => b.blockType === 'richText'))
+  const showPage = Boolean(pageId) && usesOwnDesign && onPage && !loadError
+  const hero = doc.layout.find((b: any) => b.blockType === 'hero')
+  const isHomePage = doc.slug === 'home' || doc.slug === '/'
   const publicUrl = isHomePage ? '/' : `/${doc.slug}`
 
   return (
-    <div className="min-h-screen bg-[#F3F5F7] text-slate-900 font-sans pb-24">
+    <div className="ctc-editor min-h-screen bg-[#F3F5F7] text-slate-900 font-sans pb-24">
       {/* ───────────────────────────────────────────────────────────
           STICKY HEADER
       ─────────────────────────────────────────────────────────── */}
@@ -239,6 +311,10 @@ export const PageEditor: React.FC<any> = (props) => {
           <div className="flex items-center gap-3">
             <Link
               href="/admin/collections/pages"
+              onClick={(e) => {
+                if (isDirty && !confirm('Discard unsaved changes?')) e.preventDefault()
+              }}
+              aria-label="Back to list"
               className="p-1.5 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition"
               title="Back to Pages"
             >
@@ -251,7 +327,7 @@ export const PageEditor: React.FC<any> = (props) => {
                   {doc.title || 'Untitled Page'}
                 </h1>
                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  Published
+                  {pageId ? 'Published' : 'New'}
                 </span>
                 {isDirty && (
                   <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 animate-pulse">
@@ -262,7 +338,7 @@ export const PageEditor: React.FC<any> = (props) => {
               <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
                 <span className="font-mono text-slate-400">{isHomePage ? '/' : `/${doc.slug}`}</span>
                 <span>•</span>
-                <span>ID: {pageId}</span>
+                <span>{pageId ? `ID: ${pageId}` : 'Not saved yet'}</span>
               </div>
             </div>
           </div>
@@ -281,7 +357,7 @@ export const PageEditor: React.FC<any> = (props) => {
             <button
               type="button"
               onClick={handleSave}
-              disabled={saving}
+              disabled={saving || Boolean(loadError)}
               className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold shadow-2xs transition cursor-pointer ${
                 saveSuccess
                   ? 'bg-emerald-600 text-white'
@@ -311,9 +387,9 @@ export const PageEditor: React.FC<any> = (props) => {
         </div>
 
         {/* Tabs */}
-        <div className="max-w-7xl mx-auto mt-3 border-t border-slate-100 pt-2 flex gap-1">
+        <div className={`max-w-7xl mx-auto mt-3 border-t border-slate-100 pt-2 gap-1 ${showPage ? 'hidden' : 'flex'}`}>
           {[
-            { id: 'content', label: `Page Blocks (${doc.layout?.length || 0})` },
+            { id: 'content', label: isAboutPage ? 'Content' : `Content (${doc.layout?.length || 0})` },
             { id: 'seo', label: 'SEO & Metadata' },
             { id: 'settings', label: 'Settings' },
           ].map((tab) => (
@@ -335,6 +411,13 @@ export const PageEditor: React.FC<any> = (props) => {
 
       {/* Main Canvas */}
       <main className="max-w-7xl mx-auto px-4 sm:px-8 pt-6">
+        {loadError && (
+          <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            <span>This page could not be loaded ({loadError}). Saving is off so nothing is overwritten. Reload to try again.</span>
+          </div>
+        )}
+
         {saveError && (
           <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -350,16 +433,44 @@ export const PageEditor: React.FC<any> = (props) => {
         {/* ───────────────────────────────────────────────────────────
             TAB 1: CONTENT (All 9 Blocks Collapsed by Default)
         ─────────────────────────────────────────────────────────── */}
-        {activeTab === 'content' && (
+        {showPage && (
+          <PageFrame
+            src="/page-preview"
+            draft={{ slug: doc.slug, title: doc.title, layout: doc.layout }}
+            updateDoc={updateDoc}
+            applyText={applyPageText}
+            applyRow={applyAboutRow}
+            applyRich={applyRichText}
+            photo={
+              isAboutPage
+                ? {
+                    value: hero?.image?.url || ABOUT_HERO.image,
+                    mediaOnly: true,
+                    onChange: (url, id) =>
+                      updateDoc((p) => ({ ...p, layout: setHero(p.layout, { image: id ? { id, url } : null }) })),
+                  }
+                : undefined
+            }
+          />
+        )}
+
+        {!showPage && activeTab === 'content' && isAboutPage && (
+          <AboutSectionsEditor
+            layout={doc.layout}
+            onChange={(update) => updateDoc((prev) => ({ ...prev, layout: update(prev.layout) }))}
+          />
+        )}
+
+        {!showPage && activeTab === 'content' && !isAboutPage && (
           <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
               <div>
                 <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
                   <Layers className="w-4 h-4 text-yellow-600" />
-                  <span>Configured Page Blocks ({doc.layout.length})</span>
+                  <span>Page sections ({doc.layout.length})</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  All blocks are collapsed by default for compact overview. Expand any block to modify its fields.
+                  Open a section to edit it. Use the arrows to change the order.
                 </p>
               </div>
 
@@ -380,6 +491,42 @@ export const PageEditor: React.FC<any> = (props) => {
                 </button>
               </div>
             </div>
+
+            <label className="flex items-center gap-2 text-xs font-bold text-slate-700">
+              Add a section
+              <select
+                value=""
+                onChange={(e) => e.target.value && handleAddBlock(e.target.value)}
+                className="px-2 py-1.5 border border-slate-300 rounded-lg font-semibold cursor-pointer"
+              >
+                <option value="">Choose a section…</option>
+                {ADDABLE_BLOCKS.map((type) => (
+                  <option key={type} value={type}>
+                    {getBlockSummary({ blockType: type }).label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {builtIn && doc.layout.length === 0 && (
+              <div className="p-4 rounded-lg border border-amber-200 bg-amber-50 text-sm text-amber-900 flex flex-wrap items-center justify-between gap-3">
+                <span>Visitors currently see this page&apos;s built-in text. You can start from it and change what you need.</span>
+                <button
+                  type="button"
+                  className="ctc-btn ctc-btn--primary"
+                  onClick={() => handleAddBlock('richText', builtIn.html)}
+                >
+                  Edit the current text
+                </button>
+              </div>
+            )}
+            {builtIn && doc.layout.some((b: any) => b.blockType === 'richText') &&
+              doc.layout.some((b: any) => b.blockType !== 'richText') && (
+              <p className="ctc-text__notice">
+                This page has its own design, which is used only while it contains just text. With other sections added, it
+                is shown as a plain list of sections instead.
+              </p>
+            )}
 
             {/* Block Summaries List */}
             <div className="space-y-2.5">
@@ -489,11 +636,12 @@ export const PageEditor: React.FC<any> = (props) => {
                             </div>
                             <div className="sm:col-span-2 pt-2 border-t border-slate-200">
                               <ImageUploader
-                                value={block.banner || block.image || ''}
-                                onChange={(url) => {
+                                value={(typeof block.image === 'object' && block.image?.url) || ''}
+                                mediaOnly
+                                onChange={(url, mediaId) => {
                                   updateDoc((prev) => {
                                     const nextLayout = [...prev.layout]
-                                    nextLayout[idx] = { ...nextLayout[idx], banner: url, image: url }
+                                    nextLayout[idx] = { ...nextLayout[idx], image: mediaId ? { id: mediaId, url } : null }
                                     return { ...prev, layout: nextLayout }
                                   })
                                 }}
@@ -505,7 +653,39 @@ export const PageEditor: React.FC<any> = (props) => {
                           </div>
                         )}
 
-                        {block.blockType !== 'hero' && (
+                        {block.blockType === 'richText' && (
+                          <PageTextEditor
+                            value={block.content}
+                            startFrom={block._startFrom}
+                            onChange={(content) =>
+                              updateDoc((prev) => ({
+                                ...prev,
+                                layout: prev.layout.map((b: any) => (b._tempId === block._tempId ? { ...b, content } : b)),
+                              }))
+                            }
+                          />
+                        )}
+
+                        {(block.blockType === 'whyChooseUs' || block.blockType === 'about') && (
+                          <label className="block text-[11px] font-bold text-slate-700">
+                            Text under the heading
+                            <textarea
+                              rows={2}
+                              value={block.subtitle || ''}
+                              onChange={(e) => {
+                                const val = e.target.value
+                                updateDoc((prev) => {
+                                  const nextLayout = [...prev.layout]
+                                  nextLayout[idx] = { ...nextLayout[idx], subtitle: val }
+                                  return { ...prev, layout: nextLayout }
+                                })
+                              }}
+                              className="mt-1 w-full px-3 py-1.5 bg-white border border-slate-300 rounded-md outline-none font-normal"
+                            />
+                          </label>
+                        )}
+
+                        {block.blockType !== 'hero' && block.blockType !== 'richText' && (
                           <div>
                             <label className="block text-[11px] font-bold text-slate-700 mb-1">
                               Section Heading
@@ -537,7 +717,7 @@ export const PageEditor: React.FC<any> = (props) => {
         {/* ───────────────────────────────────────────────────────────
             TAB 2: SEO & METADATA
         ─────────────────────────────────────────────────────────── */}
-        {activeTab === 'seo' && (
+        {!showPage && activeTab === 'seo' && (
           <div className="grid lg:grid-cols-12 gap-6">
             <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 pb-2 border-b border-slate-100">
@@ -595,7 +775,7 @@ export const PageEditor: React.FC<any> = (props) => {
         {/* ───────────────────────────────────────────────────────────
             TAB 3: SETTINGS
         ─────────────────────────────────────────────────────────── */}
-        {activeTab === 'settings' && (
+        {!showPage && activeTab === 'settings' && (
           <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4 max-w-xl">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 pb-2 border-b border-slate-100">
               Page Slug & URL Path
@@ -618,7 +798,7 @@ export const PageEditor: React.FC<any> = (props) => {
                 value={doc.slug}
                 disabled={doc.slug === 'home'}
                 onChange={(e) =>
-                  updateDoc((p) => ({ ...p, slug: e.target.value.toLowerCase().replace(/\s+/g, '-') }))
+                  updateDoc((p) => ({ ...p, slug: cleanSlug(e.target.value) }))
                 }
                 className="w-full px-3 py-2 text-xs bg-[#EEF1F4] border border-slate-300 rounded-lg outline-none font-mono"
               />
@@ -653,6 +833,11 @@ export const PageEditor: React.FC<any> = (props) => {
           </div>
 
           <div className="flex items-center gap-3">
+            {pageId && usesOwnDesign && (
+              <button type="button" className="ctc-btn" onClick={() => setOnPage((on) => !on)}>
+                {showPage ? 'All options' : 'Edit on the page'}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -670,7 +855,7 @@ export const PageEditor: React.FC<any> = (props) => {
             <button
               type="button"
               onClick={handleSave}
-              disabled={saving}
+              disabled={saving || Boolean(loadError)}
               className={`px-5 py-2 rounded-lg text-xs font-bold transition cursor-pointer shadow-sm ${
                 saveSuccess
                   ? 'bg-emerald-600 text-white font-black'

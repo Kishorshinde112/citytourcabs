@@ -17,7 +17,7 @@ export const FAQ_DATA = [
   },
   {
     question: "What is the cancellation policy?",
-    answer: "We offer stress-free cancellation. For city tours and local rentals, you can cancel or reschedule up to 6 hours before pickup with zero penalty. For outstation multi-day trips, cancellations made 12 hours before attract just a ₹500 token charge."
+    answer: "Cancellation is free if you inform us at least 12 hours before pickup. A ₹500 cancellation fee applies if the booking is cancelled after the driver has arrived at the pickup location."
   },
   {
     question: "Are the cabs clean, sanitized, and air-conditioned?",

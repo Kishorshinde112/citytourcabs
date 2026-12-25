@@ -1,5 +1,6 @@
 import { isCmsAdmin } from '@/cms/access';
 import type { CollectionConfig } from 'payload';
+import { stampPolicyDate } from '@/lib/policyDate';
 import { CACHE_TAGS, triggerRevalidation } from '@/cms/hooks/revalidate';
 import {
   HeroBlock,
@@ -27,8 +28,9 @@ export const Pages: CollectionConfig = {
   admin: {
     group: 'CONTENT',
     useAsTitle: 'title',
-    defaultColumns: ['id', 'title', 'slug', 'updatedAt'],
+    defaultColumns: ['title', 'slug', 'updatedAt'],
     components: {
+      beforeListTable: ['@/components/admin/BuiltInPagesNotice#BuiltInPagesNotice'],
       views: {
         edit: {
           root: {
@@ -45,6 +47,12 @@ export const Pages: CollectionConfig = {
     delete: isCmsAdmin,
   },
   hooks: {
+    beforeChange: [
+      ({ data, originalDoc }) =>
+        (data.slug ?? originalDoc?.slug) === 'privacy-policy' && Array.isArray(data.layout)
+          ? { ...data, layout: stampPolicyDate(data.layout, originalDoc) }
+          : data,
+    ],
     afterChange: [
       ({ doc }) => {
         triggerRevalidation(doc?.slug === 'home' ? '' : doc?.slug, [CACHE_TAGS.pages]);

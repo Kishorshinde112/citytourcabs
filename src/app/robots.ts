@@ -5,7 +5,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
-        allow: '/',
+        // Uploaded photos are served from under /api/, which is otherwise closed to crawlers.
+        allow: ['/', '/api/media/file/'],
         disallow: ['/admin', '/api/', '/booking-confirmed', '/enquiry-confirmed'],
       },
     ],

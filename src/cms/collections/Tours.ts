@@ -28,7 +28,7 @@ export const Tours: CollectionConfig = {
   admin: {
     group: 'CONTENT',
     useAsTitle: 'title',
-    defaultColumns: ['id', 'displayOrder', 'title', 'slug', 'updatedAt'],
+    defaultColumns: ['title', 'startingPrice', 'displayOrder', 'slug', 'updatedAt'],
     components: {
       views: {
         edit: {

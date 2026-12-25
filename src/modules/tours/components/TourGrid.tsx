@@ -6,10 +6,10 @@ import Image from 'next/image';
 import { MapPin, ArrowRight } from 'lucide-react';
 import ScrollReveal from '@/shared/ui/ScrollReveal';
 import { defaultTourCards, type TourCardItem } from '../defaultTours';
+import { tourDisplayName } from '../displayName';
 
 export interface TourPackagesProps {
   showMumbaiOnly?: boolean;
-  onSelectTour?: (tour: any) => void;
   onOpenBookModal?: (tour: any) => void;
   headingAs?: React.ElementType;
   title?: string;
@@ -103,7 +103,14 @@ export default function TourPackages({
 
         {/* Tour Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {displayTours.map((tour, idx) => (
+          {displayTours.map((tour, idx) => {
+            const isMumbaiDarshan =
+              tour.id === 'mumbai-darshan' || tour.href === '/tours/mumbai-darshan';
+            const cardTitle = tourDisplayName(isMumbaiDarshan ? 'mumbai-darshan' : tour.id, tour.title);
+            const cardBadge = isMumbaiDarshan
+              ? 'Mumbai Darshan Package'
+              : tour.badge;
+            return (
             <ScrollReveal key={tour.id} delay={(idx % 3) * 0.1} className="h-full">
               <div className="relative bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow duration-300 group flex flex-col justify-between h-full">
                 <div>
@@ -122,7 +129,7 @@ export default function TourPackages({
                     <div className="absolute bottom-4 left-4 text-white">
                       <div className="flex items-center gap-2 mb-1">
                         <MapPin className="h-4 w-4 shrink-0 text-white" aria-hidden="true" />
-                        <span className="text-sm font-medium">{tour.badge}</span>
+                        <span className="text-sm font-medium">{cardBadge}</span>
                       </div>
                     </div>
                   </div>
@@ -130,7 +137,7 @@ export default function TourPackages({
                   {/* Tour Card Header & Content */}
                   <div className="p-6">
                     <h3 className="font-display font-bold text-[18px] text-gray-900 group-hover:text-[#0F6EB8] transition-colors mb-2">
-                      {tour.title}
+                      {cardTitle}
                     </h3>
 
                     <p className="text-gray-700 text-sm mb-4 line-clamp-3">
@@ -147,7 +154,7 @@ export default function TourPackages({
                       prefetch={tour.href === '/tours/mumbai-darshan' ? true : undefined}
                       className="inline-flex items-center text-[#0F6EB8] hover:text-[#0B5591] font-semibold text-sm transition-colors after:absolute after:inset-0"
                     >
-                      <span>Explore {tour.title}</span>
+                      <span>Explore {cardTitle}</span>
                       <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
                     </Link>
                   ) : (
@@ -155,7 +162,7 @@ export default function TourPackages({
                       href={tour.href}
                       className="inline-flex items-center text-[#0F6EB8] hover:text-[#0B5591] font-semibold text-sm transition-colors after:absolute after:inset-0"
                     >
-                      <span>Explore {tour.title}</span>
+                      <span>Explore {cardTitle}</span>
                       <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
                     </a>
                   )}
@@ -163,7 +170,8 @@ export default function TourPackages({
 
               </div>
             </ScrollReveal>
-          ))}
+            );
+          })}
         </div>
 
       </div>

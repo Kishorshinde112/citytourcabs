@@ -9,7 +9,7 @@ export const revalidate = 300;
 export const metadata: Metadata = createMetadata({
   title: 'Our Cab Fleet & Vehicles',
   description:
-    'Explore our well-maintained fleet of sanitized AC cabs: Maruti WagonR, Swift Dzire, Maruti Ertiga, Kia Carens, Innova Crysta, and Tempo Travellers for Mumbai sightseeing and outstation trips.',
+    'See our clean AC cabs for Mumbai and outstation trips: WagonR, Dzire, Ertiga, Kia Carens, Innova Crysta and Tempo Traveller. Compare seats and luggage space.',
   canonical: '/fleet',
 });
 

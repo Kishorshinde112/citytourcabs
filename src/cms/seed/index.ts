@@ -1,10 +1,34 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
-import tourPagesData from '@/data/tourPagesData.json'
 import { FLEET_DATA } from '@/data/fleetData'
 import { TESTIMONIALS_DATA } from '@/data/testimonialsData'
 import { FAQ_DATA } from '@/data/faqData'
 import { GALLERY_DATA } from '@/data/routesData'
+import { TOUR_CONTENT } from '@/modules/tours/content'
+
+/** Wraps plain text in the rich text structure the CMS stores. */
+function toRichText(text: string) {
+  return {
+    root: {
+      type: 'root',
+      format: '',
+      indent: 0,
+      version: 1,
+      direction: 'ltr',
+      children: [
+        {
+          type: 'paragraph',
+          format: '',
+          indent: 0,
+          version: 1,
+          direction: 'ltr',
+          textFormat: 0,
+          children: [{ type: 'text', text, detail: 0, format: 0, mode: 'normal', style: '', version: 1 }],
+        },
+      ],
+    },
+  }
+}
 
 async function seed() {
   const databaseUri = process.env.DATABASE_URI || ''
@@ -68,25 +92,23 @@ async function seed() {
   })
 
   if (existingTours.totalDocs === 0) {
-    console.log('Seeding tour packages from tourPagesData.json...')
-    for (const [slug, tour] of Object.entries(tourPagesData as Record<string, any>)) {
+    console.log('Seeding tour packages from tourContent.json...')
+    for (const [slug, tour] of Object.entries(TOUR_CONTENT)) {
+      const { title, startingPrice, ...details } = tour
       await payload.create({
         collection: 'tours',
         data: {
-          title: tour.title,
+          title,
           slug,
-          tagline: tour.subtitle || '',
-          duration: 'Full Day / Multi-Day',
-          starting_price: '₹2,300',
-          hero_image: tour.heroImage || 'https://res.cloudinary.com/o0mbamog/image/upload/v1792351872/citytourcabs/assets/about-banner.jpg',
-          description: tour.subtitle || tour.title,
-          rate_table_html: tour.rightHtml || '',
-          itinerary_html: tour.leftHtml || '',
-          popular: slug === 'mumbai-darshan' || slug === 'lonavala-trip' || slug === 'alibaug-sightseeing',
-          meta: {
-            title: `${tour.title} | City Tour Cabs Mumbai`,
-            description: `Book sanitized private cabs with expert driver-guides for ${tour.title}. Doorstep pickup and transparent rates.`,
-          },
+          startingPrice,
+          displayOrder: Object.keys(TOUR_CONTENT).indexOf(slug) + 1,
+          layout: [
+            {
+              blockType: 'tourDetails',
+              tourName: title,
+              ...details,
+            },
+          ],
         } as any,
       })
       console.log(`  + Seeded tour: ${tour.title} (/${slug})`)
@@ -110,11 +132,18 @@ async function seed() {
         data: {
           name: car.name,
           category: car.category as any,
-          seating: car.seating,
+          tag: car.tag,
+          seats: car.seats,
+          configuration: car.configuration,
+          bootSpace: car.bootSpace,
           luggage: car.luggage,
-          rate_per_km: car.ratePerKm,
-          image_url: car.image,
-          features: car.features.map((f: string) => ({ feature: f })),
+          acType: car.acType,
+          fuelType: car.fuelType,
+          ratePerKm: car.ratePerKm,
+          localFullDay: car.localFullDay,
+          imageUrl: car.image,
+          bestFor: car.bestFor,
+          features: car.features.join('\n'),
         } as any,
       })
       console.log(`  + Seeded fleet: ${car.name}`)
@@ -209,31 +238,21 @@ async function seed() {
     })
     console.log('  + Seeded Page: About Us (/about)')
 
-    // Privacy Policy & Terms Page
+    // Privacy and Terms start with the website's built-in text until an admin edits them.
     await payload.create({
       collection: 'pages',
       data: {
-        title: 'Privacy Policy & Terms',
+        title: 'Privacy Policy',
         slug: 'privacy-policy',
-        hero: {
-          title: 'Privacy Policy & Terms',
-          subtitle: 'Transparent policies designed for passenger safety and peace of mind.',
-        },
-        contentHtml: `
-          <h3>Booking & Cancellation Policy</h3>
-          <p>We believe in honest, stress-free travel. You can cancel or modify your local Mumbai Darshan booking up to 6 hours before pickup with zero penalty.</p>
-          <h3>Vehicle Cleanliness Guarantee</h3>
-          <p>Every vehicle in our fleet is vacuumed, sanitized, and inspected prior to dispatch. Air conditioning is 100% operational.</p>
-          <h3>Privacy & Data Safety</h3>
-          <p>We do not share customer contact details with third-party advertisers. Your phone number is strictly used for booking confirmations and driver communication.</p>
-        `,
-        meta: {
-          title: 'Privacy Policy & Terms | City Tour Cabs Mumbai',
-          description: 'Official cancellation terms, refund policies, and privacy statement of City Tour Cabs.',
-        },
       } as any,
     })
     console.log('  + Seeded Page: Privacy Policy (/privacy-policy)')
+
+    await payload.create({
+      collection: 'pages',
+      data: { title: 'Terms & Conditions / Cancellation Policy', slug: 'terms' } as any,
+    })
+    console.log('  + Seeded Page: Terms (/terms)')
     console.log('✅ Pages seeded successfully.')
   } else {
     console.log('ℹ️ Pages already present.')
@@ -255,12 +274,10 @@ async function seed() {
           name: item.name,
           location: item.location,
           rating: String(item.rating) as any,
-          comment: item.text,
-          tour_name: item.trip,
+          text: item.text,
+          trip: item.trip,
           date: item.date,
-          avatar_url: item.avatar,
-          featured: true,
-          order: i,
+          avatar: item.avatar,
         } as any,
       })
       console.log(`  + Seeded testimonial from: ${item.name}`)
@@ -284,9 +301,7 @@ async function seed() {
         collection: 'faqs',
         data: {
           question: item.question,
-          answer: item.answer,
-          category: 'general',
-          order: i,
+          answer: toRichText(item.answer),
         } as any,
       })
       console.log(`  + Seeded FAQ: ${item.question.slice(0, 40)}...`)
@@ -311,8 +326,7 @@ async function seed() {
         data: {
           title: item.title,
           imageUrl: item.image,
-          location: item.category,
-          order: i,
+          category: item.category,
         } as any,
       })
       console.log(`  + Seeded gallery image: ${item.title}`)
@@ -327,11 +341,11 @@ async function seed() {
   await payload.updateGlobal({
     slug: 'site-settings',
     data: {
-      siteName: 'City Tour Cabs',
-      supportPhone: '7021001921',
+      businessName: 'City Tour Cabs',
+      phone: '7021001921',
       helpPhone: '9967672660',
-      supportEmail: 'citytourcabs1@gmail.com',
-      whatsappNumber: '917021001921',
+      email: 'citytourcabs1@gmail.com',
+      whatsapp: '917021001921',
       officeAddress: 'Office No 1102 P2 Kanjurmarg east, Mumbai 400042',
       workingHours: '24/7 Available (Open All 365 Days)',
       announcement: {
@@ -361,7 +375,8 @@ async function seed() {
   process.exit(0)
 }
 
-seed().catch((err) => {
+// `payload run` exits once the module finishes loading, so the seed must be awaited.
+await seed().catch((err) => {
   console.error('❌ Seeding failed with error:', err)
   process.exit(1)
 })

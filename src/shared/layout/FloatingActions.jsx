@@ -20,9 +20,9 @@ export default function FloatingActions({ onOpenBookModal = () => {}, onOpenEnqu
 
   return (
     <>
-      {/* 1. Right Edge Expandable Inquire Now Side Tab */}
+      {/* 1. Right Edge Inquire Now Side Tab; phones use the bottom bar, where this would cover content */}
       <div
-        className="fixed right-0 top-1/2 -translate-y-1/2 z-50"
+        className="hidden sm:block fixed right-0 top-1/2 -translate-y-1/2 z-50"
         onMouseEnter={() => setIsSideHovered(true)}
         onMouseLeave={() => setIsSideHovered(false)}
       >

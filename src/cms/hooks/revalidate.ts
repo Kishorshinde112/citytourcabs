@@ -27,7 +27,8 @@ export function triggerRevalidation(slug?: string, tags: string[] = []) {
     revalidatePath('/about', 'page');
     revalidatePath('/contact', 'page');
     revalidatePath('/privacy-policy', 'page');
-    revalidatePath('/llms.txt', 'page');
+    revalidatePath('/llms.txt');
+    revalidatePath('/sitemap.xml');
 
     if (
       tags.includes(CACHE_TAGS.settings) ||

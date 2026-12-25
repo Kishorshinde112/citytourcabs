@@ -21,7 +21,7 @@ export const Media: CollectionConfig = {
           return doc
         }
         if (doc && doc.filename) {
-          doc.url = `/media/${doc.filename}`
+          doc.url = `/api/media/file/${encodeURIComponent(doc.filename)}`
         }
         return doc
       },

@@ -41,7 +41,7 @@ export const TOURS_DATA = [
       "Flexible pick-up timing and doorstep pick-up from your home or hotel.",
       "You can customize, add, or skip spots according to your family's preferences.",
       "Driver guides you with parking, photo spots, and best local street food spots.",
-      "Cancellation charge of ₹500 applicable if cancelled within 12 hours of departure."
+      "Cancellation charge of ₹500 applicable if cancelled after the driver has arrived."
     ]
   },
   {
@@ -93,12 +93,12 @@ export const TOURS_DATA = [
     tagline: "Pristine Beaches, Sea Forts & Delicious Konkani Seafood",
     shortDescription: "A relaxed coastal retreat featuring pristine sandy beaches, historic water forts, watersports, and tranquil coastal villages.",
     banner: "https://res.cloudinary.com/o0mbamog/image/upload/v1792351954/citytourcabs/assets/tours/alibag_rt4bWntlkB.webp",
-    startingPrice: "₹3,499",
+    startingPrice: "₹4,500",
     rating: 4.8,
     reviewsCount: 280,
     bookingPackages: [
-      { name: "1 Day Alibaug Tour", duration: "Same Day Return", price: "₹3,499" },
-      { name: "2 Days / 1 Night Tour", duration: "Overnight Beach Stay", price: "₹6,499" }
+      { name: "1 Day Alibaug Tour", duration: "Same Day Return", price: "₹4,500" },
+      { name: "2 Days / 1 Night Tour", duration: "Overnight Beach Stay", price: "₹7,600" }
     ],
     carTypes: ["Sedan (Dzire / Etios)", "Ertiga (6+1)", "Kia Carens", "Innova Crysta", "Tempo Traveller"],
     highlights: [
@@ -212,12 +212,12 @@ export const TOURS_DATA = [
     tagline: "Queen of Hill Stations, Strawberry Farms & Table Land",
     shortDescription: "Immerse yourself in cool mountain air, breathtaking views from Arthur's Seat, boating on Venna Lake, and farm-fresh strawberry delights.",
     banner: "https://res.cloudinary.com/o0mbamog/image/upload/v1792352318/citytourcabs/assets/tours/mhabaleshwar_9KMZyI1jrD.webp",
-    startingPrice: "₹7,499",
+    startingPrice: "₹9,000",
     rating: 4.9,
     reviewsCount: 380,
     bookingPackages: [
-      { name: "2 Days / 1 Night Tour", duration: "Cover Top 8 Attractions", price: "₹7,499" },
-      { name: "3 Days / 2 Nights Tour", duration: "Mahabaleshwar + Panchgani + Pratapgad", price: "₹10,999" }
+      { name: "2 Days / 1 Night Tour", duration: "Cover Top 8 Attractions", price: "₹9,000" },
+      { name: "3 Days / 2 Nights Tour", duration: "Mahabaleshwar + Panchgani + Pratapgad", price: "₹13,500" }
     ],
     carTypes: ["Sedan (Dzire / Etios)", "Ertiga", "Kia Carens", "Innova Crysta"],
     highlights: [
@@ -252,12 +252,12 @@ export const TOURS_DATA = [
     tagline: "Misty Valleys, Vipassana Pagoda & Majestic Waterfalls",
     shortDescription: "A serene hidden gem in the Sahyadri mountains famous for lush green valleys, Bhatsa River Valley, ancient forts, and Vipassana centre.",
     banner: "https://res.cloudinary.com/o0mbamog/image/upload/v1792352096/citytourcabs/assets/tours/igatpuri_final_7NAxDp2jVq.jpg",
-    startingPrice: "₹3,499",
+    startingPrice: "₹5,200",
     rating: 4.8,
     reviewsCount: 165,
     bookingPackages: [
-      { name: "1 Day Igatpuri Escape", duration: "Same Day Return", price: "₹3,499" },
-      { name: "2 Days / 1 Night Nature Tour", duration: "Relaxed Weekend Stay", price: "₹6,499" }
+      { name: "1 Day Igatpuri Escape", duration: "Same Day Return", price: "₹5,200" },
+      { name: "2 Days / 1 Night Nature Tour", duration: "Relaxed Weekend Stay", price: "₹9,000" }
     ],
     carTypes: ["Sedan (Dzire)", "Ertiga", "Kia Carens", "Innova Crysta"],
     highlights: [
@@ -365,21 +365,21 @@ export const TOURS_DATA = [
     category: "Coastal & Beach",
     duration: "3 Days / 4 Days Tour",
     tagline: "720km Coastal Paradise: Forts, White Beaches & Alphonso Country",
-    shortDescription: "Explore breathtaking coastal highways, pristine secluded beaches, historic sea bastions (Sindhudurg, Vijaydurg), Ganpatipule, and Malvan water sports.",
+    shortDescription: "Explore breathtaking coastal highways, pristine secluded beaches, historic sea forts (Jaigad, Ratnadurg), Ganpatipule, and Ratnagiri.",
     banner: "https://res.cloudinary.com/o0mbamog/image/upload/v1792352186/citytourcabs/assets/tours/konkan_darshan_HkVaCpJLtu.jpg",
-    startingPrice: "₹14,999",
+    startingPrice: "₹13,500",
     rating: 4.9,
     reviewsCount: 230,
     bookingPackages: [
-      { name: "3 Days / 2 Nights Coastal Tour", duration: "Ganpatipule + Ratnagiri + Guhagar", price: "₹14,999" },
-      { name: "4 Days / 3 Nights Grand Konkan", duration: "Ganpatipule + Malvan + Tarkarli + Sindhudurg", price: "₹19,499" }
+      { name: "3 Days / 2 Nights Coastal Tour", duration: "Ganpatipule + Ratnagiri", price: "₹13,500" },
+      { name: "4 Days / 3 Nights Grand Konkan", duration: "Velas + Jaigad + Ganpatipule + Ratnagiri", price: "₹15,200" }
     ],
     carTypes: ["Sedan (Dzire)", "Maruti Ertiga", "Kia Carens", "Innova Crysta", "Tempo Traveller"],
     highlights: [
       "Ganpatipule Swayambhu Ganesha Beach Temple",
-      "Tarkarli Beach Scuba Diving & Snorkeling",
-      "Sindhudurg & Vijaydurg Sea Forts",
-      "Ratnagiri Thibaw Palace & Mango Orchards",
+      "Velas Beach & Aare Ware Beach",
+      "Jaigad Fort & Ratnadurg Fort",
+      "Thibaw Palace Garden & Ratnagiri Marine Fish Museum",
       "Coastal Ferry crossings & scenic Sagari Mahamarg drive",
       "Authentic Malvani curry & Sol Kadhi food trails"
     ],
