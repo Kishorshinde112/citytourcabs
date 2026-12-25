@@ -141,7 +141,7 @@ export default function MumbaiDarshanClient({
             <div className="grid lg:grid-cols-12 gap-10 items-start">
 
               {/* ================= LEFT COLUMN ================= */}
-              <div className="lg:col-span-7 space-y-8">
+              <div className="min-w-0 lg:col-span-7 space-y-8">
                 <ScrollReveal>
                   {/* 1. Tagline */}
                   <div>
@@ -163,12 +163,12 @@ export default function MumbaiDarshanClient({
                         <table className="w-full text-xs text-left border-collapse">
                           <thead>
                             <tr className="bg-blue-50/80 text-gray-800 text-[11px] font-extrabold border-t border-blue-200">
-                              <th className="p-3 border-r border-gray-200">Vehicle</th>
+                              <th className="px-2 py-3 sm:px-3 border-r border-gray-200">Vehicle</th>
                               {columns.map((name, idx) => (
                                 <th
                                   key={idx}
                                   {...edit(`column.${idx}`, 'Package')}
-                                  className={`p-3 text-center ${idx < columns.length - 1 ? 'border-r border-gray-200' : ''}`}
+                                  className={`px-2 py-3 sm:px-3 text-center ${idx < columns.length - 1 ? 'border-r border-gray-200' : ''}`}
                                 >
                                   {name}
                                 </th>
@@ -178,14 +178,14 @@ export default function MumbaiDarshanClient({
                           <tbody {...listProps(editable, 'rate')} className="divide-y divide-gray-200 text-gray-700 font-medium">
                             {rates.map((row, idx) => (
                               <tr key={idx} {...rowProps(editable, `rate.${idx}`)} className="hover:bg-blue-50/40 transition">
-                                <td {...edit(`rate.${idx}.vehicle`, 'Vehicle')} className="p-3 font-bold border-r border-gray-200 text-gray-900">
+                                <td {...edit(`rate.${idx}.vehicle`, 'Vehicle')} className="px-2 py-3 sm:px-3 font-bold border-r border-gray-200 text-gray-900">
                                   {row.vehicle}
                                 </td>
                                 {columns.map((_, col) => (
                                   <td
                                     key={col}
                                     {...edit(`rate.${idx}.${col}`, '-', true)}
-                                    className={`p-3 text-center whitespace-pre-line ${
+                                    className={`px-2 py-3 sm:px-3 text-center whitespace-pre-line ${
                                       col < columns.length - 1 ? 'border-r border-gray-200' : 'text-[11px] text-gray-600'
                                     }`}
                                   >
@@ -196,8 +196,8 @@ export default function MumbaiDarshanClient({
                             ))}
                             {travellers.map(({ name, field, rate }) => (
                               <tr key={name} className="bg-gray-50/70">
-                                <td className="p-3 font-bold border-r border-gray-200 text-gray-900">{name}</td>
-                                <td colSpan={columns.length} className="p-3 text-center font-semibold text-gray-700">
+                                <td className="px-2 py-3 sm:px-3 font-bold border-r border-gray-200 text-gray-900">{name}</td>
+                                <td colSpan={columns.length} className="px-2 py-3 sm:px-3 text-center font-semibold text-gray-700">
                                   {editable ? <span {...edit('text.travellerNote')}>{text.travellerNote}</span> : text.travellerNote}{' '}
                                   <span {...edit(field, 'No price: hidden')} className="text-gray-900 font-bold">{rate}</span>
                                 </td>
@@ -269,7 +269,7 @@ export default function MumbaiDarshanClient({
               </div>
 
               {/* ================= RIGHT COLUMN: STICKY SIDEBAR ================= */}
-              <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+              <div className="min-w-0 lg:col-span-5 space-y-6 lg:sticky lg:top-24">
                 <ScrollReveal delay={0.1}>
                 {/* 3. Quick Booking Card */}
                 <div className="bg-[#fff7ed]/50 rounded-2xl border-2 border-orange-400 p-6 space-y-4 shadow-sm">

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Phone, Mail, MessageCircle, Menu, X, ChevronDown } from "lucide-react";
@@ -31,10 +31,28 @@ export default function Navbar({
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const mobileNavRef = useRef(null);
   const { phone, whatsapp, email, announcement, siteName, logoUrl } = useSiteSettings();
   const tourOptions = useTourLinks(initialTourLinks);
   const navigation = useCmsGlobal('navigation', { links: DEFAULT_NAV_LINKS }, initialNavigation);
   const navLinks = navigation?.links?.length ? navigation.links : DEFAULT_NAV_LINKS;
+
+  // The open menu gets the height left under the header, so its last links can always be
+  // scrolled to on short screens.
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const fit = () => {
+      const nav = mobileNavRef.current;
+      if (nav) nav.style.maxHeight = `${Math.max(160, window.innerHeight - nav.getBoundingClientRect().top)}px`;
+    };
+    fit();
+    window.addEventListener('scroll', fit, { passive: true });
+    window.addEventListener('resize', fit);
+    return () => {
+      window.removeEventListener('scroll', fit);
+      window.removeEventListener('resize', fit);
+    };
+  }, [mobileMenuOpen]);
 
   const handleTourClick = () => {
     setDropdownOpen(false);
@@ -76,22 +94,22 @@ export default function Navbar({
           <div className="flex items-center justify-between h-20">
 
             {/* Brand Logo */}
-            <Link href="/" className="shrink-0 flex items-center gap-3">
+            <Link href="/" className="min-w-0 lg:shrink-0 flex items-center gap-2 min-[360px]:gap-3">
               <Image
                 src={logoUrl || "https://res.cloudinary.com/o0mbamog/image/upload/v1792351891/citytourcabs/assets/citytourcabs-logo.png"}
                 alt=""
                 width={56}
                 height={56}
                 loading="eager"
-                className="h-14 w-auto object-contain"
+                className="h-12 min-[360px]:h-14 w-auto shrink-0 object-contain"
               />
-              <span className="text-[#0F6EB8] font-display font-bold text-[24px]">
+              <span className="text-[#0F6EB8] font-display font-bold text-xl min-[360px]:text-[24px]">
                 {siteName || "City Tour Cabs"}
               </span>
             </Link>
 
             {/* Desktop Navigation Links */}
-            <nav aria-label="Main navigation" className="hidden md:flex items-center space-x-8">
+            <nav aria-label="Main navigation" className="hidden lg:flex items-center space-x-8">
               {navLinks.map((link, idx) => {
                 if (isToursLink(link.url)) {
                   return (
@@ -179,7 +197,7 @@ export default function Navbar({
             </nav>
 
             {/* Desktop Book Now CTA */}
-            <div className="hidden md:block">
+            <div className="hidden lg:block">
               <button
                 type="button"
                 onClick={() => onOpenBookModal()}
@@ -190,7 +208,7 @@ export default function Navbar({
             </div>
 
             {/* Mobile Hamburger Toggle */}
-            <div className="flex md:hidden items-center gap-2">
+            <div className="flex shrink-0 lg:hidden items-center gap-1 min-[360px]:gap-2">
               <a
                 href={telHref(phone)}
                 className="p-2 rounded-lg text-gray-700"
@@ -214,7 +232,7 @@ export default function Navbar({
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <nav aria-label="Mobile navigation" className="md:hidden border-t border-gray-100 bg-white px-4 pt-3 pb-6 space-y-2 text-gray-800 shadow-xl">
+          <nav ref={mobileNavRef} aria-label="Mobile navigation" className="lg:hidden overflow-y-auto overscroll-contain border-t border-gray-100 bg-white px-4 pt-3 pb-24 sm:pb-6 space-y-2 text-gray-800 shadow-xl">
             <div className="grid grid-cols-2 gap-2 mb-3">
               <a
                 href={telHref(phone)}
