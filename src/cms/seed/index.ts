@@ -355,10 +355,8 @@ async function seed() {
       promoPopup: {
         enabled: true,
         delaySeconds: 5,
-        headline: 'Special Tour Offer!',
-        subtext: 'Get Flat 15% OFF on advance bookings for Mumbai Sightseeing and Outstation Tours.',
-        discountBadge: 'FLAT 15% OFF',
-        couponCode: 'CITY15',
+        headline: 'Get a 5% to 10% discount and a free tour itinerary on your first ride!',
+        subtext: 'Submit your Enquiry Now!',
       },
       footer: {
         bio: 'City Tour Cabs is Mumbai\'s trusted cab service. Clean sanitized cabs, experienced polite chauffeurs, and transparent flat pricing for Mumbai Darshan and outstation trips.',

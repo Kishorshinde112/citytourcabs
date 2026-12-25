@@ -51,7 +51,6 @@ export interface PageDraft {
 export type FromPage =
   | { type: 'ctc-ready' }
   | { type: 'ctc-text'; field: string; value: string }
-  | { type: 'ctc-refresh' }
   | { type: 'ctc-rich'; id: string; content: any }
   | { type: 'ctc-row'; list: string; index: number; move: RowMove }
   | { type: 'ctc-photo' }

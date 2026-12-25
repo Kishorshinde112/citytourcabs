@@ -15,8 +15,9 @@ export default function TourDetailClient({ slug, data }: { slug: string; data: a
   const edit = (field: string, hint?: string) => fieldProps(data.editable, field, { hint });
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [slug]);
+    // The editor draws the page again after each change and must stay where the admin is working.
+    if (!data.editable) window.scrollTo(0, 0);
+  }, [slug, data.editable]);
 
   const handleOpenBookModal = (extra = {}) => {
     openBooking({

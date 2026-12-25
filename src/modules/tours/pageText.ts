@@ -1,6 +1,4 @@
 import { element, paragraph, readParagraphs } from '@/lib/formRichText';
-import { TOUR_CONTENT } from './content';
-import { TOUR_SEO_CONTENT } from './seoContent';
 
 /**
  * Wording around a tour's prices, places and rules. Admins may change it per tour; an empty value
@@ -21,17 +19,17 @@ export const TOUR_TEXT_FIELDS = [
 export type TourTextKey = (typeof TOUR_TEXT_FIELDS)[number]['name'];
 export type TourText = Record<TourTextKey, string>;
 
+export const STANDARD_PLACES_HEADING = 'Tour Highlights points to visit';
+
 const BLOCK_NAME = 'page-text';
 const isTextBlock = (block: any) => block?.blockType === 'richText' && block.blockName === BLOCK_NAME;
 
 /** The wording shown while a field is empty. */
 export function standardTourText(slug: string, title: string): TourText {
   const isMumbai = slug === 'mumbai-darshan';
-  // The longer search heading stands in for the original title only; a renamed tour shows its new name.
-  const searchHeading = title === TOUR_CONTENT[slug]?.title ? TOUR_SEO_CONTENT[slug]?.heading : undefined;
 
   return {
-    heading: searchHeading || title,
+    heading: title,
     guideMessage: 'Get drivers who act as a guide',
     rateHeading: 'Rate Card',
     travellerNote: isMumbai ? 'Full Day Mumbai Darshan ( 12 hrs 100 kms ) =' : 'Full Day Tour',
@@ -39,8 +37,8 @@ export function standardTourText(slug: string, title: string): TourText {
     rulesHeading: 'Rules To be Noted',
     bookingHeading: 'Quick Booking',
     bookingText: isMumbai
-      ? 'Get instant driver & cab confirmation for your Mumbai Darshan'
-      : `Get instant confirmation for your ${title}`,
+      ? 'We usually call you within 2 minutes to confirm your Mumbai Darshan cab'
+      : `We usually call you within 2 minutes to confirm your ${title}`,
   };
 }
 

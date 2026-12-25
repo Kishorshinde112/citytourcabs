@@ -17,7 +17,7 @@ export const FAQ_DATA = [
   },
   {
     question: "What is the cancellation policy?",
-    answer: "Cancellation is free if you inform us at least 12 hours before pickup. A ₹500 cancellation fee applies if the booking is cancelled after the driver has arrived at the pickup location."
+    answer: "Cancellation is free until the driver arrives at the pickup location. A ₹500 cancellation fee applies after that."
   },
   {
     question: "Are the cabs clean, sanitized, and air-conditioned?",

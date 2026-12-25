@@ -354,7 +354,7 @@ export default function QuickBookModal({
                 </span>
               )}
               <h2 id="quick-book-modal-title" className="text-xl md:text-2xl font-bold text-orange-700 mb-1 leading-snug">
-                {promoPopup?.headline || 'Get 5% to 10% Discount and free Tour ITINERARY on your first ride'}
+                {promoPopup?.headline || 'Get a 5% to 10% discount and a free tour itinerary on your first ride!'}
               </h2>
               <p className="text-base font-semibold text-slate-800">
                 {promoPopup?.subtext || 'Submit your Enquiry Now!'}

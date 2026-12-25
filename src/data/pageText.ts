@@ -75,19 +75,19 @@ export const BUILT_IN_PAGES: Record<string, BuiltInPage> = {
 <p>All bookings with City Tour Cabs are confirmed subject to vehicle and driver availability. Once your enquiry is accepted, you will receive driver and vehicle details via WhatsApp or SMS.</p>
 <h2>2. Tariff &amp; Inclusions</h2>
 <ul>
-<li>Car hire charges include vehicle fuel and chauffeur services.</li>
+<li>Prices include vehicle fuel and chauffeur services. On outstation packages, driver stay and driver food are also included.</li>
 <li><strong>Toll charges, parking fees, and entry tickets</strong> at monuments are NOT included in the base package and must be paid by the customer on actuals.</li>
 <li>Package hours and kilometres start from doorstep pickup point to pickup point.</li>
 </ul>
 <h2>3. Cancellation Policy</h2>
 <ul>
-<li>Free cancellation if informed at least 12 hours prior to scheduled pickup.</li>
-<li>A cancellation fee of <strong>₹500</strong> is applicable if the booking is cancelled after the arrival of the driver at the pickup address.</li>
+<li>Cancellation is free until the driver arrives at the pickup address.</li>
+<li>A cancellation fee of <strong>₹500</strong> is applicable if the booking is cancelled after the driver has arrived.</li>
 </ul>
 <h2>4. Extra Kilometres &amp; Hours</h2>
 <p>Any usage beyond the booked package hours or kilometres will be charged according to the standard extra-km and extra-hour rates displayed on the vehicle rate card.</p>
 <h2>5. Night Allowance</h2>
-<p>For Tempo Travellers and outstation journeys running past 11:00 PM, a standard night allowance of ₹500 is applicable.</p>`,
+<p>A night allowance of ₹500 applies after 11:00 PM for Tempo Traveller bookings only.</p>`,
   },
   about: {
     title: 'About Us',

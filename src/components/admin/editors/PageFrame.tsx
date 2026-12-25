@@ -46,7 +46,6 @@ export const PageFrame: React.FC<Props> = (props) => {
       const refresh = () => setRevision((n) => n + 1)
       switch (message?.type) {
         case 'ctc-ready':
-        case 'ctc-refresh':
           return refresh()
         case 'ctc-text':
           return latest.current.updateDoc((doc) => latest.current.applyText(doc, message.field, message.value))

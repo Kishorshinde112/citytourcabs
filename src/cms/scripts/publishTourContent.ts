@@ -16,8 +16,13 @@ import { TOUR_CONTENT, type TourContent } from '@/modules/tours/content'
 
 const FIELDS: Record<string, (keyof TourContent)[]> = {
   'mumbai-darshan': ['attractions', 'coverageDetails'],
+  'lonavala-trip': ['rules'],
   'alibaug-sightseeing': ['attractions', 'rules'],
   'mahabaleshwar-sightseeing': ['startingPrice', 'rateColumns', 'rates', 'attractions', 'rules'],
+  'matheran-sightseeing': ['rules'],
+  'shirdi-tour': ['rules'],
+  ashtavinayak: ['rules'],
+  '3-jyotirlinga-in-maharashtra': ['rules'],
   'igatpuri-tour': ['attractions', 'rules'],
   'konkan-darshan': ['description', 'attractions', 'rules'],
 }

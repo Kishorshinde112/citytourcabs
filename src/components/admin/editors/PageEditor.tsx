@@ -418,17 +418,6 @@ export const PageEditor: React.FC<any> = (props) => {
           </div>
         )}
 
-        {saveError && (
-          <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-              <span>{saveError}</span>
-            </div>
-            <button onClick={() => setSaveError(null)} className="text-rose-600 hover:underline font-bold">
-              Dismiss
-            </button>
-          </div>
-        )}
 
         {/* ───────────────────────────────────────────────────────────
             TAB 1: CONTENT (All 9 Blocks Collapsed by Default)
@@ -812,6 +801,18 @@ export const PageEditor: React.FC<any> = (props) => {
 
       {/* Sticky Bottom Footer */}
       <footer className="fixed bottom-0 right-0 left-0 md:left-[240px] z-20 bg-white/95 backdrop-blur-md border-t border-slate-200 py-3 px-4 sm:px-8 shadow-lg">
+        {/* Beside the Save button, so it is seen wherever the page is scrolled to */}
+        {saveError && (
+          <div role="alert" className="max-w-7xl mx-auto mb-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+              <span>{saveError}</span>
+            </div>
+            <button onClick={() => setSaveError(null)} className="text-rose-600 hover:underline font-bold">
+              Dismiss
+            </button>
+          </div>
+        )}
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="text-xs text-slate-500">
             {saveSuccess ? (

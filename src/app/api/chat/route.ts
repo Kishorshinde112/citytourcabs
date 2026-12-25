@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { displayIndianPhone } from '@/lib/phone'
 import { getTourBySlug } from '@/modules/tours/queries'
+import { cityRateLines } from '@/modules/tours/cityRates'
 
 type ChatSettings = {
   phone?: string | null
@@ -41,11 +42,12 @@ async function generateFallbackChatResponse(query: string, settings?: ChatSettin
   }
 
   if (q.includes('fare') || q.includes('rate') || q.includes('price') || q.includes('cost') || q.includes('km') || q.includes('fleet')) {
-    return '🚘 **City Tour Cabs Fleet & Pricing:**\n- **Sedan (Swift Dzire/Etios)**: 4 Seater • Affordable, comfortable • Starting ₹13-14/km\n- **SUV (Maruti Ertiga/Carens)**: 6 Seater • Perfect for families • Starting ₹17-18/km\n- **Premium (Innova Crysta)**: 6/7 Seater • Maximum comfort & luxury • Starting ₹22-25/km\n- Tolls, parking and entry tickets are extra. All local rental & outstation packages have transparent pricing.'
+    const rates = (await cityRateLines()).map((line) => `- ${line}`).join('\n')
+    return `🚘 **Mumbai Darshan Rates:**\n${rates}\n\nOutstation tours have fixed package prices on each tour page. Tolls, parking and entry tickets are extra.`
   }
 
   if (q.includes('book') || q.includes('contact') || q.includes('call') || q.includes('phone') || q.includes('number') || q.includes('agent') || q.includes('help')) {
-    return `📞 **Instant Booking & Support:**\n${contactDetails}- You can also use the 'Book Now' form on this website for 24/7 instant confirmation!`
+    return `📞 **Instant Booking & Support:**\n${contactDetails}- You can also use the 'Book Now' form on this website. We usually call you within 2 minutes to confirm.`
   }
 
   return `Namaste! 🙏 Welcome to **City Tour Cabs**.\n\nI can assist you with:\n1. 🚖 Mumbai Darshan & City Sightseeing\n2. ⛰️ Lonavala, Alibaug, Mahabaleshwar & Matheran getaways\n3. 🛕 Shirdi, Ashtavinayak & Jyotirlinga pilgrimage packages\n4. 🚘 Outstation one-way & round-trip AC cabs\n\nHow can I help you plan your journey today?${phone ? ` You can also call us directly at **${phone}**!` : ''}`

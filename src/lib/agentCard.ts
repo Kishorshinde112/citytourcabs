@@ -1,6 +1,7 @@
 import { SITE_CONFIG } from '@/shared/config/site';
 import { getSiteSettings } from '@/lib/cmsGlobals';
 import { getAllTours } from '@/modules/tours/queries';
+import { cityRateLines } from '@/modules/tours/cityRates';
 import { getActiveFleet } from '@/modules/fleet/queries';
 import { displayIndianPhone, telHref, whatsappNumber } from '@/lib/phone';
 import { TOUR_CONTENT } from '@/modules/tours/content';
@@ -65,10 +66,11 @@ export function buildAgentCard() {
 }
 
 export async function buildLlmsTxt(): Promise<string> {
-  const [settings, cmsTours, cmsFleet] = await Promise.all([
+  const [settings, cmsTours, cmsFleet, cityRates] = await Promise.all([
     getSiteSettings(),
     getAllTours(),
     getActiveFleet(),
+    cityRateLines(),
   ]);
 
   const phone = settings?.phone || SITE_CONFIG.defaultPhone;
@@ -91,8 +93,6 @@ export async function buildLlmsTxt(): Promise<string> {
         name: f.name,
         category: f.category,
         seats: f.seats,
-        ratePerKm: f.ratePerKm,
-        localFullDay: f.localFullDay,
       }));
 
   const lines: string[] = [
@@ -119,13 +119,14 @@ export async function buildLlmsTxt(): Promise<string> {
       return `- [${t.title}](${BASE_URL}/tours/${t.slug})${taglineNote}${priceNote}`;
     }),
     '',
-    '## Cab Fleet & Tariffs',
+    '## Mumbai Darshan Rate Card',
+    ...cityRates.map((line) => `- ${line}`),
+    '',
+    '## Cab Fleet',
     ...fleet.map((v: any) => {
       const parts = [
         v.category ? `Category: ${v.category}` : null,
         v.seats ? `Capacity: ${v.seats}` : null,
-        v.localFullDay ? `Base Package: ${v.localFullDay}` : null,
-        v.ratePerKm ? `Extra/Km: ${v.ratePerKm}` : null,
       ].filter(Boolean);
       return `- **${v.name}** (${parts.join(', ')})`;
     }),
@@ -140,8 +141,11 @@ export async function buildLlmsTxt(): Promise<string> {
     '## Service Policies',
     '- Flexible doorstep pickup and drop across Mumbai, Navi Mumbai, and Thane.',
     '- Experienced local drivers acting as helpful tour guides.',
-    '- Transparent billing; toll, parking, and entry tickets are charged separately at actuals.',
-    '- Instant booking confirmation available via website form, phone call, or WhatsApp.',
+    '- Prices include fuel and the driver. Toll, parking, and entry tickets are charged separately at actuals.',
+    '- Driver stay and driver food are included in outstation packages.',
+    '- Cancellation is free until the driver arrives; a ₹500 fee applies after that.',
+    '- A ₹500 night allowance applies after 11 PM for Tempo Traveller bookings only.',
+    '- Bookings by website form, phone call, or WhatsApp; the team usually calls within 2 minutes to confirm.',
     '',
   ];
 

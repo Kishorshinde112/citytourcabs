@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { FromPage, RowMove } from '@/lib/editable';
 
 const ADD_LABELS: Record<string, string> = {
@@ -43,13 +43,18 @@ export default function PageControls({
   revision,
   focus,
   photo,
+  standard,
 }: {
   revision: number;
   focus?: string;
   /** Whether the page's first section has a photo that can be changed. */
   photo?: boolean;
+  /** Wording, by field name, that the website shows while a field is empty. */
+  standard?: Record<string, string>;
 }) {
   const [row, setRow] = useState<Row | null>(null);
+  const standardWording = useRef(standard);
+  standardWording.current = standard;
 
   useEffect(() => {
     setRow(null);
@@ -66,9 +71,12 @@ export default function PageControls({
     };
 
     document.querySelectorAll<HTMLElement>('[data-field]').forEach((el) => {
-      el.contentEditable = 'plaintext-only';
-      // Older browsers do not know plaintext-only; their pastes are cleaned below.
-      if (el.contentEditable !== 'plaintext-only') el.contentEditable = 'true';
+      try {
+        el.contentEditable = 'plaintext-only';
+      } catch {
+        // Older browsers refuse plaintext-only; their pastes are cleaned below.
+        el.contentEditable = 'true';
+      }
       el.spellcheck = false;
       // An empty price is drawn as a dash; empty the box so typing does not append to it.
       if (/^rate\.\d+\.\d+$/.test(el.dataset.field!) && el.textContent?.trim() === '-') el.textContent = '';
@@ -104,8 +112,10 @@ export default function PageControls({
     };
     const onBlur = (e: FocusEvent) => {
       const el = field(e.target);
-      // Standard wording comes back when a heading is emptied.
-      if (el && !textOf(el) && /^(text\.|attractionTitle$)/.test(el.dataset.field!)) tell({ type: 'ctc-refresh' });
+      // Standard wording comes back when a heading is emptied. Only this element changes, so the
+      // text the admin clicked next keeps the cursor.
+      const wording = el && !textOf(el) && standardWording.current?.[el.dataset.field!];
+      if (el && wording) el.textContent = wording;
     };
     const onKey = (e: KeyboardEvent) => {
       const el = field(e.target);

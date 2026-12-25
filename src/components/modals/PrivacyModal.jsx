@@ -64,7 +64,7 @@ export default function PrivacyModal({ isOpen, onClose }) {
 
           <div>
             <h3 className="font-bold text-slate-900">4. Cancellation &amp; Refund Policy</h3>
-            <p>Cancellation is free if informed at least 12 hours prior to scheduled pickup. A ₹500 cancellation fee applies if the booking is cancelled after the driver has arrived at the pickup location.</p>
+            <p>Cancellation is free until the driver arrives at the pickup location. A ₹500 cancellation fee applies after that.</p>
           </div>
 
           <div>
