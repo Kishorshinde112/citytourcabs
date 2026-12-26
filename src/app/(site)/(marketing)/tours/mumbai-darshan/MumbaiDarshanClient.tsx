@@ -151,68 +151,6 @@ export default function MumbaiDarshanClient({
                     <p {...edit('description', undefined, true)} className="text-sm text-gray-700 mt-2 leading-relaxed whitespace-pre-line">
                       {introDescription}
                     </p>
-                    {/* 1. Rate Card Table */}
-                    <div
-                      id="rate-card"
-                      className="mt-6 scroll-mt-24 bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm"
-                    >
-                      <div className="bg-[#0F6EB8] text-white p-4 font-black text-base flex items-center justify-between">
-                        <span {...edit('text.rateHeading')}>{text.rateHeading}</span>
-                      </div>
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-xs text-left border-collapse">
-                          <thead>
-                            <tr className="bg-blue-50/80 text-gray-800 text-[11px] font-extrabold border-t border-blue-200">
-                              <th className="px-2 py-3 sm:px-3 border-r border-gray-200">Vehicle</th>
-                              {columns.map((name, idx) => (
-                                <th
-                                  key={idx}
-                                  {...edit(`column.${idx}`, 'Package')}
-                                  className={`px-2 py-3 sm:px-3 text-center ${idx < columns.length - 1 ? 'border-r border-gray-200' : ''}`}
-                                >
-                                  {name}
-                                </th>
-                              ))}
-                            </tr>
-                          </thead>
-                          <tbody {...listProps(editable, 'rate')} className="divide-y divide-gray-200 text-gray-700 font-medium">
-                            {rates.map((row, idx) => (
-                              <tr key={idx} {...rowProps(editable, `rate.${idx}`)} className="hover:bg-blue-50/40 transition">
-                                <td {...edit(`rate.${idx}.vehicle`, 'Vehicle')} className="px-2 py-3 sm:px-3 font-bold border-r border-gray-200 text-gray-900">
-                                  {row.vehicle}
-                                </td>
-                                {columns.map((_, col) => (
-                                  <td
-                                    key={col}
-                                    {...edit(`rate.${idx}.${col}`, '-', true)}
-                                    className={`px-2 py-3 sm:px-3 text-center whitespace-pre-line ${
-                                      col < columns.length - 1 ? 'border-r border-gray-200' : 'text-[11px] text-gray-600'
-                                    }`}
-                                  >
-                                    {readRateCell(row, columns.length, col).replace(/\s*\|\s*/g, '\n') || '-'}
-                                  </td>
-                                ))}
-                              </tr>
-                            ))}
-                            {travellers.map(({ name, field, rate }) => (
-                              <tr key={name} className="bg-gray-50/70">
-                                <td className="px-2 py-3 sm:px-3 font-bold border-r border-gray-200 text-gray-900">{name}</td>
-                                <td colSpan={columns.length} className="px-2 py-3 sm:px-3 text-center font-semibold text-gray-700">
-                                  {editable ? <span {...edit('text.travellerNote')}>{text.travellerNote}</span> : text.travellerNote}{' '}
-                                  <span {...edit(field, 'No price: hidden')} className="text-gray-900 font-bold">{rate}</span>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                    {(coverageDetails || editable) && (
-                      <div className="mt-4 bg-white rounded-2xl border border-gray-200 p-5 text-xs sm:text-sm text-gray-700 space-y-2 leading-relaxed shadow-sm">
-                        <div {...edit('text.coverageHeading')} className="font-bold text-gray-900 text-sm mb-1">{text.coverageHeading}</div>
-                        <p {...edit('coverageDetails', 'What each package covers', true)} className="font-bold text-gray-800 whitespace-pre-line">{coverageDetails}</p>
-                      </div>
-                    )}
                     <div className="border-b border-dashed border-gray-300 my-6" />
                   </div>
 
@@ -271,45 +209,112 @@ export default function MumbaiDarshanClient({
               {/* ================= RIGHT COLUMN: STICKY SIDEBAR ================= */}
               <div className="min-w-0 lg:col-span-5 space-y-6 lg:sticky lg:top-24">
                 <ScrollReveal delay={0.1}>
-                {/* 3. Quick Booking Card */}
-                <div className="bg-[#fff7ed]/50 rounded-2xl border-2 border-orange-400 p-6 space-y-4 shadow-sm">
-                  <h2 className="text-lg font-black text-gray-900 flex items-center justify-between">
-                    <span {...edit('text.bookingHeading')}>{text.bookingHeading}</span>
-                    <span className="text-xs bg-orange-700 text-white px-2 py-0.5 rounded font-extrabold">
-                      Instant
-                    </span>
-                  </h2>
-                  <p {...edit('text.bookingText')} className="text-xs text-gray-600">
-                    {text.bookingText}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => handleOpenBookModal({ dropCity: 'Mumbai Darshan' })}
-                    className="w-full py-3.5 rounded-xl bg-orange-700 hover:bg-orange-800 text-white font-black text-base shadow-lg shadow-orange-500/20 transition cursor-pointer"
-                  >
-                    Book Now
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openEnquiry()}
-                    className="w-full py-3 rounded-xl bg-white hover:bg-orange-50 text-orange-700 border border-orange-300 font-bold text-xs transition cursor-pointer flex items-center justify-center gap-1.5"
-                  >
-                    <Sparkles className="w-3.5 h-3.5 text-orange-700" aria-hidden="true" />
-                    <span>Submit Enquiry Now</span>
-                  </button>
-                  <div className="pt-2 text-xs text-gray-700 flex items-center justify-between border-t border-orange-200/70">
-                    <span>Or call us directly:</span>
-                    <a
-                      href={telHref(phone)}
-                      className="font-bold text-[#0F6EB8] hover:underline flex items-center gap-1"
+                  <div className="space-y-6">
+                    {/* 1. Rate Card Table */}
+                    <div
+                      id="rate-card"
+                      className="scroll-mt-24 bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm"
                     >
-                      <Phone className="w-3.5 h-3.5 text-[#0F6EB8]" aria-hidden="true" />
-                      <span>{displayIndianPhone(phone)}</span>
-                    </a>
+                      <div className="bg-[#0F6EB8] text-white p-4 font-black text-base flex items-center justify-between">
+                        <span {...edit('text.rateHeading')}>{text.rateHeading}</span>
+                      </div>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-xs text-left border-collapse">
+                          <thead>
+                            <tr className="bg-blue-50/80 text-gray-800 text-[11px] font-extrabold border-t border-blue-200">
+                              <th className="px-2 py-3 sm:px-3 border-r border-gray-200">Vehicle</th>
+                              {columns.map((name, idx) => (
+                                <th
+                                  key={idx}
+                                  {...edit(`column.${idx}`, 'Package')}
+                                  className={`px-2 py-3 sm:px-3 text-center ${idx < columns.length - 1 ? 'border-r border-gray-200' : ''}`}
+                                >
+                                  {name}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody {...listProps(editable, 'rate')} className="divide-y divide-gray-200 text-gray-700 font-medium">
+                            {rates.map((row, idx) => (
+                              <tr key={idx} {...rowProps(editable, `rate.${idx}`)} className="hover:bg-blue-50/40 transition">
+                                <td {...edit(`rate.${idx}.vehicle`, 'Vehicle')} className="px-2 py-3 sm:px-3 font-bold border-r border-gray-200 text-gray-900">
+                                  {row.vehicle}
+                                </td>
+                                {columns.map((_, col) => (
+                                  <td
+                                    key={col}
+                                    {...edit(`rate.${idx}.${col}`, '-', true)}
+                                    className={`px-2 py-3 sm:px-3 text-center whitespace-pre-line ${
+                                      col < columns.length - 1 ? 'border-r border-gray-200' : 'text-[11px] text-gray-600'
+                                    }`}
+                                  >
+                                    {readRateCell(row, columns.length, col).replace(/\s*\|\s*/g, '\n') || '-'}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                            {travellers.map(({ name, field, rate }) => (
+                              <tr key={name} className="bg-gray-50/70">
+                                <td className="px-2 py-3 sm:px-3 font-bold border-r border-gray-200 text-gray-900">{name}</td>
+                                <td colSpan={columns.length} className="px-2 py-3 sm:px-3 text-center font-semibold text-gray-700">
+                                  {editable ? <span {...edit('text.travellerNote')}>{text.travellerNote}</span> : text.travellerNote}{' '}
+                                  <span {...edit(field, 'No price: hidden')} className="text-gray-900 font-bold">{rate}</span>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    {/* 2. Package Coverage Details Card */}
+                    {(coverageDetails || editable) && (
+                      <div className="bg-white rounded-2xl border border-gray-200 p-5 text-xs sm:text-sm text-gray-700 space-y-2 leading-relaxed shadow-sm">
+                        <div {...edit('text.coverageHeading')} className="font-bold text-gray-900 text-sm mb-1">{text.coverageHeading}</div>
+                        <p {...edit('coverageDetails', 'What each package covers', true)} className="font-bold text-gray-800 whitespace-pre-line">{coverageDetails}</p>
+                      </div>
+                    )}
+
+                    {/* 3. Quick Booking Card */}
+                    <div className="bg-[#fff7ed]/50 rounded-2xl border-2 border-orange-400 p-6 space-y-4 shadow-sm">
+                      <h2 className="text-lg font-black text-gray-900 flex items-center justify-between">
+                        <span {...edit('text.bookingHeading')}>{text.bookingHeading}</span>
+                        <span className="text-xs bg-orange-700 text-white px-2 py-0.5 rounded font-extrabold">
+                          Instant
+                        </span>
+                      </h2>
+                      <p {...edit('text.bookingText')} className="text-xs text-gray-600">
+                        {text.bookingText}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenBookModal({ dropCity: 'Mumbai Darshan' })}
+                        className="w-full py-3.5 rounded-xl bg-orange-700 hover:bg-orange-800 text-white font-black text-base shadow-lg shadow-orange-500/20 transition cursor-pointer"
+                      >
+                        Book Now
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEnquiry()}
+                        className="w-full py-3 rounded-xl bg-white hover:bg-orange-50 text-orange-700 border border-orange-300 font-bold text-xs transition cursor-pointer flex items-center justify-center gap-1.5"
+                      >
+                        <Sparkles className="w-3.5 h-3.5 text-orange-700" aria-hidden="true" />
+                        <span>Submit Enquiry Now</span>
+                      </button>
+                      <div className="pt-2 text-xs text-gray-700 flex items-center justify-between border-t border-orange-200/70">
+                        <span>Or call us directly:</span>
+                        <a
+                          href={telHref(phone)}
+                          className="font-bold text-[#0F6EB8] hover:underline flex items-center gap-1"
+                        >
+                          <Phone className="w-3.5 h-3.5 text-[#0F6EB8]" aria-hidden="true" />
+                          <span>{displayIndianPhone(phone)}</span>
+                        </a>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </ScrollReveal>
-            </div>
+                </ScrollReveal>
+              </div>
 
             </div>
           </div>

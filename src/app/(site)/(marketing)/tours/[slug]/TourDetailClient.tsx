@@ -91,20 +91,6 @@ export default function TourDetailClient({ slug, data }: { slug: string; data: a
                 />
               )}
 
-              {/* Rate Card Table */}
-              {data.rightHtml && (
-                <div
-                  id="rate-card"
-                  className="my-6 scroll-mt-24 bg-white rounded-lg shadow-lg p-6 border border-gray-200"
-                >
-                  <h2 {...edit('text.rateHeading')} className="mb-4 text-[18px] font-bold font-display text-gray-900">{data.text.rateHeading}</h2>
-                  <div
-                    className="rate-table-html"
-                    dangerouslySetInnerHTML={{ __html: data.rightHtml }}
-                  />
-                </div>
-              )}
-
               <div
                 className="tour-content"
                 dangerouslySetInnerHTML={{
@@ -116,6 +102,20 @@ export default function TourDetailClient({ slug, data }: { slug: string; data: a
             {/* Right Column */}
             <div className="tour-flex-right">
               <div className="sticky top-24 space-y-6">
+                {/* Rate Card Table */}
+                {data.rightHtml && (
+                  <div
+                    id="rate-card"
+                    className="scroll-mt-24 bg-white rounded-lg shadow-lg p-6 border border-gray-200"
+                  >
+                    <h2 {...edit('text.rateHeading')} className="mb-4 text-[18px] font-bold font-display text-gray-900">{data.text.rateHeading}</h2>
+                    <div
+                      className="rate-table-html"
+                      dangerouslySetInnerHTML={{ __html: data.rightHtml }}
+                    />
+                  </div>
+                )}
+
                 {/* Quick Booking Card */}
                 <div className="bg-orange-50 rounded-lg p-6 border-2 border-orange-200">
                   <h2 {...edit('text.bookingHeading')} className="mb-4 text-[18px] font-bold font-display text-orange-700">{data.text.bookingHeading}</h2>

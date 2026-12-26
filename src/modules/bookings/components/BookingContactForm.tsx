@@ -73,10 +73,13 @@ export default function BookingContactForm({
   title = 'Get In Touch',
   subtitle = 'Ready to book your tour? Fill out the form and our team will get back to you shortly to confirm your booking',
   initialDestinations = null,
+  defaultDestination = '',
 }: {
   title?: string;
   subtitle?: string;
   initialDestinations?: string[] | null;
+  /** Chosen when the form opens; the visitor can still pick another tour. */
+  defaultDestination?: string;
 }) {
   const router = useRouter();
   const { phone, email, officeAddress, workingHours } = useSiteSettings();
@@ -87,7 +90,7 @@ export default function BookingContactForm({
     hasInitialDestinations ? initialDestinations! : DEFAULT_DESTINATIONS
   );
   const [formData, setFormData] = useState({
-    destination: '',
+    destination: defaultDestination,
     packageName: '',
     fullName: '',
     phoneNumber: '',

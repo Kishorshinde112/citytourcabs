@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getTourBySlug } from '@/modules/tours/queries';
 import { DEFAULT_RATE_COLUMNS, isExtraRate, MAX_RATE_COLUMNS, priceNumber, readRateCell } from '@/modules/tours/rateColumns';
 import MumbaiDarshanClient from './MumbaiDarshanClient';
+import TourContactSection from '@/modules/tours/components/TourContactSection';
 
 export const dynamic = 'force-dynamic';
 
@@ -242,6 +243,7 @@ export default async function MumbaiDarshanDedicatedPage() {
             : undefined
         }
       />
+      <TourContactSection slug="mumbai-darshan" />
     </>
   );
 }

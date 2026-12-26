@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getPayload } from 'payload';
 import config from '@/payload.config';
 import TourDetailClient from './TourDetailClient';
+import TourContactSection from '@/modules/tours/components/TourContactSection';
 import { TourSchema } from '@/modules/tours/schema';
 import { resolveTourText, standardTourText } from '@/modules/tours/pageText';
 import { resolveTourSeo } from '@/modules/tours/seoContent';
@@ -147,6 +148,7 @@ export default async function TourDetailPage({ params }: Args) {
         slug={slug}
         data={data}
       />
+      <TourContactSection slug={slug} />
     </>
   );
 }
